@@ -570,6 +570,7 @@ const I = {
   speaker: sv('<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'),
   bulb: sv('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'),
   check: sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 'fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"'),
+  kettlebell: sv('<path d="M7.6 10.6 6.9 6.2a1.6 1.6 0 0 1 1.6-1.9h7a1.6 1.6 0 0 1 1.6 1.9l-.7 4.4"/><path d="M8.5 20.5a6.5 6.5 0 1 1 7 0z"/>'),
   sparkle: sv('<path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9-1.9 5.6-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M19 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>', 'fill="currentColor"'),
   alert: sv('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>', 'fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"'),
   search: sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),
@@ -804,6 +805,14 @@ const CUES = {
   "Brisk walk":"Walk fast enough that talking takes some effort.",
   "Fast walk":"Push the pace and pump your arms.",
   "Full body stretch":"Breathe slowly. Hold each stretch, no bouncing.",
+  "Halo":"Hold the bell upside down by the horns and circle it slowly around your head. Switch direction halfway.",
+  "Kettlebell deadlift":"Bell between your feet. Push your hips back with a flat back, grip the handle, then stand tall and squeeze your glutes.",
+  "Goblet squat":"Hold the bell at your chest by the horns. Sit down between your heels, chest up, elbows inside your knees.",
+  "Kettlebell swing":"Hike the bell back between your legs, then snap your hips forward so it floats to chest height. Power comes from your hips, not your arms.",
+  "Bent-over row":"One hand on your knee, back flat. Pull the bell to your hip and lower it slowly. Switch arms halfway.",
+  "Reverse lunge":"Hold the bell at your chest and step back into a lunge, back knee just above the floor. Alternate legs.",
+  "Overhead press":"Bell resting on your forearm at your shoulder. Brace your stomach and press straight up. Switch arms halfway.",
+  "Suitcase march":"Hold the bell at your side, stand tall without leaning, and march slowly. Switch hands halfway.",
   "Rest":"Breathe and sip some water. Next exercise coming up."
 };
 const PLANS = [
@@ -821,6 +830,11 @@ const PLANS = [
    desc:"Legs, glutes and belly. No equipment.",
    warm:[["March in place",60]],rounds:3,rest:20,
    block:[["Forward lunges",45],["Bodyweight squats",45],["Side-lying leg raises",45],["Crunches",45],["Plank",40]],
+   cool:[["Full body stretch",60]]},
+  {id:"kettlebell",name:"Kettlebell Strength",short:"Bell",level:"Medium",met:6,gear:"1 kettlebell",
+   desc:"Start with a weight you can swing 15 times with good form, often 6 to 12 kg. New to swings? Do deadlifts instead until the hip hinge feels natural.",
+   warm:[["March in place",60],["Halo",40],["Kettlebell deadlift",40]],rounds:3,rest:30,
+   block:[["Goblet squat",40],["Kettlebell swing",30],["Bent-over row",40],["Reverse lunge",40],["Overhead press",40],["Suitcase march",40]],
    cool:[["Full body stretch",60]]},
   {id:"walk",name:"Brisk Walk 30",short:"Walk",level:"Easy",met:4,
    desc:"Outdoors or on a treadmill. Great on rest days.",
@@ -847,6 +861,7 @@ const ACTIVITIES = [
   ["Pilates",3,/\bpilates\b/],
   ["Stretching",2.3,/\bstretch(ed|ing)?\b/],
   ["Dancing",5,/\b(danc(e|ed|ing)|zumba|aerobics)\b/],
+  ["Kettlebell training",6,/\b(kettlebell|kettlebells|kettle bell|kettle bells)\b/],
   ["Strength training",5,/\b(gym|weights|weight training|lifting|lifted|strength|resistance)\b/],
   ["Hiking",6,/\b(hike|hiked|hiking|trek|trekking)\b/],
   ["Stair climbing",8,/\b(stairs|stair climbing)\b/],
@@ -1145,8 +1160,8 @@ function renderWorkouts(){
     ${PLANS.map(p=>`
     <article class="card">
       <div class="plan-head">
-        <span class="picon lvl-${p.level}">${p.id==="walk"?I.walk:p.level==="Hard"?I.bolt:I.dumbbell}</span>
-        <div class="grow"><h3>${p.name}</h3><p class="small muted">${planMin(p)} min · about ${kcalFor(p.met,planMin(p))} kcal for you</p></div>
+        <span class="picon lvl-${p.level}">${p.id==="walk"?I.walk:p.id==="kettlebell"?I.kettlebell:p.level==="Hard"?I.bolt:I.dumbbell}</span>
+        <div class="grow"><h3>${p.name}</h3><p class="small muted">${planMin(p)} min · about ${kcalFor(p.met,planMin(p))} kcal for you${p.gear?` · needs ${p.gear}`:""}</p></div>
         <span class="tag ${p.level}">${p.level}</span>
       </div>
       <p class="small">${p.desc}${p.rounds>1?` ${p.rounds} rounds, ${p.rest}s rest between moves.`:""}</p>
@@ -1310,6 +1325,8 @@ function renderAll(){ renderHeader(); renderToday(); renderCounter(); renderWork
 /* ---------- workout timer ---------- */
 let T = null, wakeLock = null;
 const DIAL_C = 2*Math.PI*90;
+// One-sided moves: the coach tells you to switch halfway through.
+const SWITCH_CUE = {"Halo":"Switch direction.", "Bent-over row":"Switch arms.", "Overhead press":"Switch arms.", "Suitcase march":"Switch hands.", "Side-lying leg raises":"Switch sides."};
 async function keepAwake(on){
   try{
     if(on && "wakeLock" in navigator && !wakeLock){ wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); }
@@ -1397,8 +1414,11 @@ function tick(){
   if(left !== T.left){
     T.left = left;
     if(left <= 3) beep(660,.08);
-    const s = T.steps[T.i];
-    if(!T.half && s.secs >= 120 && left <= s.secs/2){ T.half = true; say("Halfway there.", "coach"); }
+    const s = T.steps[T.i], sw = SWITCH_CUE[s.name];
+    if(!T.half && (s.secs >= 120 || sw) && left <= s.secs/2){
+      T.half = true;
+      if(sw){ say(sw, "coach"); beep(880,.12); buzz(150); } else say("Halfway there.", "coach");
+    }
   }
   renderTimer();
 }
@@ -2007,7 +2027,7 @@ const HELP = [
   ["Water", ["Add a glass of water", "I drank 3 glasses", "Remove a glass of water"]],
   ["Food", ["I had 2 rotis and daal", "Kellogg's Special K with a cup of milk", "Add half a cup of rice", "Chicken shawarma 450 calories", "Remove the last food"]],
   ["Reps", ["Add 20 squats", "Switch to push-ups", "One more", "Set the target to 30", "Reset the counter"]],
-  ["Workouts", ["Start today's workout", "Start HIIT", "During a workout: pause, resume, skip, finish", "I walked for 30 minutes"]],
+  ["Workouts", ["Start today's workout", "Start HIIT", "Start the kettlebell workout", "During a workout: pause, resume, skip, finish", "I walked for 30 minutes"]],
   ["Weight", ["My weight is 78.5", "I weigh 172 pounds", "Set my goal weight to 65"]],
   ["Questions", ["How am I doing?", "How many calories are left?", "What's my streak?"]],
   ["Pro", ["What's for lunch?", "Log my lunch", "How much protein have I had?", "Show my grocery list"]],
@@ -2390,6 +2410,7 @@ function waterCmd(t){
   return {msg:`${head} ${d.water} of ${CONFIG.waterGoal} today.${!remove && d.water >= CONFIG.waterGoal ? " Goal reached!" : ""}${extra}`, tab:"today"};
 }
 function matchPlan(t){
+  if(/\b(kettlebell|kettlebells|kettle bell|kettle bells)\b/.test(t)) return planById("kettlebell");
   if(/\b(hiit|hit|intense|hard|high intensity|cardio)\b/.test(t)) return planById("hiit");
   if(/\b(lower body|legs?|glutes?|core|abs|belly)\b/.test(t)) return planById("lower");
   if(/\b(beginner|beginners|easy|fat burn|gentle|low impact)\b/.test(t)) return planById("beginner");
@@ -2409,7 +2430,7 @@ function activityCmd(t){
   const stepsM = t.match(/(\d+) ?steps\b/);
   const burned = t.match(/\bburn(?:ed|t)? (?:about |around )?(\d+) ?(k?cals?|calories|kcal)\b/) || t.match(/(\d+) ?(k?cals?|calories|kcal) burn(?:ed|t)?\b/);
   if(min == null && !stepsM && !burned){
-    if(/\b(did|done|finished|completed)\b/.test(t)){
+    if(/\b(did|done|finished|completed)\b/.test(t) && !/\d/.test(t)){
       const p = matchPlan(t);
       if(p){ const pm = planMin(p), kcal = kcalFor(p.met, pm); d.workouts.push({name:p.name, min:pm, kcal, t:Date.now()}); save(); renderAll(); return {msg:`Logged ${p.name}, ${pm} min, about ${kcal} kcal.`, tab:"workouts"}; }
     }

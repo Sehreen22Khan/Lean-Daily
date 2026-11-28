@@ -12,6 +12,7 @@ Tap the green mic and talk normally. For example:
 - "I had 2 rotis and daal", "Half a cup of rice", "Chicken shawarma 450 calories"
 - "Add 20 squats", "Switch to push-ups", "One more", "Set the target to 30"
 - "Start today's workout". During a workout: "pause", "resume", "skip", "finish"
+- "Start the kettlebell workout" (one kettlebell, about 23 minutes; the coach tells you when to switch arms)
 - "I walked for 30 minutes"
 - "My weight is 78.5", "I weigh 172 pounds"
 - "How am I doing?", "How many calories are left?"
