@@ -25,7 +25,9 @@ Tap the green mic and talk normally. For example:
 - "How am I doing?", "How many calories are left?"
 - "Undo"
 
-On the counter, turn on **Count out loud** and count your reps out loud. In a workout, the mic button at the top lets you say "pause", "resume", "skip" or "finish" without touching the phone. The line under the clock shows what it heard.
+On the counter, turn on **Count out loud** and count your reps out loud. In a workout, the mic button at the top lets you control the timer without touching the phone. The line under the clock shows what it heard.
+
+Workout commands only count when you **say them on their own**, after a short pause: "skip" or "next exercise", "pause" or "stop", "resume", "continue" or "keep going", and "finish workout". "Okay" and "please" are fine ("okay skip please"). Anything said as part of a longer sentence is ignored, in any language: talking to family or on the phone ("wait, I need to stop by the shop next week") does nothing. Each command acts once, so "skip skip" skips one exercise. The app never reacts to the coach's own voice.
 
 iPhone and iPad stop listening after each phrase and whenever the app speaks, so hands-free starts a fresh listening session after every command, after the coach talks, and when things go quiet. If the phone ever refuses to restart the mic on its own, the mic button pulses and the screen says **Tap the mic to keep listening**. One tap carries on.
 

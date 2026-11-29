@@ -2338,7 +2338,7 @@ function buildTimer(){
       <div class="clock num" id="tClock"></div>
     </div>
     <div class="tfoot"><p class="next" id="tNext"></p>
-    <p class="hfline" id="tHf" hidden>Listening: say “pause”, “resume”, “skip” or “finish”.</p></div>
+    <p class="hfline" id="tHf" hidden>Listening. Say “pause”, “resume”, “skip” or “finish” on its own.</p></div>
     <div class="tcontrols">
       <button class="tbtn" data-action="tEnd">End</button>
       <button class="play" data-action="tPause" id="tPlay" aria-label="Pause">${I.pause}</button>
@@ -3173,7 +3173,7 @@ function updateHandsUI(){
     const l = $("#tHf");
     if(l){
       l.hidden = !a; l.classList.toggle("warn", a && tap);
-      if(a) setText("#tHf", tap ? "Voice paused. Tap the mic to keep listening." : hands.heard ? `Heard “${hands.heard}”.` : "Listening: say “pause”, “resume”, “skip” or “finish”.");
+      if(a) setText("#tHf", tap ? "Voice paused. Tap the mic to keep listening." : hands.heard ? `Heard “${hands.heard}”.` : "Listening. Say “pause”, “resume”, “skip” or “finish” on its own.");
     }
   }
   setMicState();
@@ -3182,7 +3182,7 @@ function startHandsFree(mode){
   if(!SR){ toast("Hands-free needs a browser with voice support, like Safari or Chrome.", {ms:4000}); return; }
   stopRec(); stopHandsFree();
   ensureAudio(); unlockSpeech();
-  hands = {mode, on:true, seen:{}, lastNum: mode === "counter" ? activeCounter().count : 0, rec:null, hold:false, needTap:false, heard:"", fails:0, lastEvent:Date.now()};
+  hands = {mode, on:true, seen:{}, u:{}, lastNum: mode === "counter" ? activeCounter().count : 0, rec:null, hold:false, needTap:false, heard:"", fails:0, lastEvent:Date.now()};
   handsStarts = [];
   handsLoop(true);
   hands.dog = setInterval(handsWatch, 2000);
@@ -3191,7 +3191,9 @@ function startHandsFree(mode){
   if(mode === "counter") toast("Listening. Count out loud, or say “rep”. Say “stop” when done.", {ms:3500});
 }
 function handsDrop(){   // let go of the current listening session
-  if(!hands || !hands.rec) return;
+  if(!hands) return;
+  clearTimeout(hands.hfT); hands.u = {};
+  if(!hands.rec) return;
   const r = hands.rec; hands.rec = null;
   r.onresult = r.onerror = r.onend = r.onstart = null;
   try{ r.abort(); }catch(e){}
@@ -3214,7 +3216,7 @@ function handsLoop(byTap){
     } else if(e.error === "audio-capture"){ stopHandsFree(); toast(voiceErrorText(e.error), {ms:5000}); }
   };
   r.onend = () => { if(hands && hands.on && hands.rec === r){ hands.rec = null; hands.seen = {}; handsRestart(250); } };
-  hands.rec = r; hands.seen = {}; hands.lastEvent = now;
+  hands.rec = r; hands.seen = {}; hands.u = {}; clearTimeout(hands.hfT); hands.lastEvent = now;
   try{ r.start(); }
   catch(e){ hands.rec = null; if(++hands.fails >= 3) handsNeedTap(); else handsRestart(800); }
 }
@@ -3255,7 +3257,7 @@ function stopHandsFree(){
   if(!hands) return;
   handsDrop();
   const h = hands; hands = null; h.on = false;
-  clearTimeout(h.rt); clearTimeout(h.holdT); clearTimeout(h.heardT); clearInterval(h.dog);
+  clearTimeout(h.rt); clearTimeout(h.holdT); clearTimeout(h.heardT); clearTimeout(h.hfT); clearInterval(h.dog);
   updateHandsUI();
 }
 function handsHeard(w){
@@ -3264,26 +3266,62 @@ function handsHeard(w){
   hands.heardT = setTimeout(() => { if(hands){ hands.heard = ""; updateHandsUI(); } }, 2500);
   updateHandsUI();
 }
+// During a workout people talk: to family, on the phone, in any language. So a workout command only counts
+// when it is said on its own: the words since a short pause must be exactly a command ("skip", "okay skip",
+// "pause please", "next exercise"), with nothing after them for a moment. "Wait, I'll stop by the shop next week"
+// does nothing. Each command acts once, then listening starts afresh.
+const HF_GAP = 700, HF_SETTLE = 650;   // ms of quiet before a command, and after it
+const HF_FILLER = new Set(["ok","okay","please","now","hey","coach","um","uh","umm","uhh","hmm","so","and","just","alright","right","lean","daily","the","a"]);
+const HF_CMDS = {
+  pause: ["pause","paused","pause it","pause workout","pause timer","stop","stop timer","wait","hold on","hang on"],
+  resume: ["resume","continue","go","keep going","carry on","start","play","unpause","resume workout","continue workout"],
+  skip: ["skip","skip it","skip this","skip this 1","skip 1","skip exercise","skip this exercise","next","next 1","next exercise"],
+  finish: ["finish","finish workout","finish it","end workout","stop workout","quit workout","end it"]
+};
+const HF_PHRASE = new Map(Object.entries(HF_CMDS).flatMap(([cmd, list]) => list.map(ph => [ph, cmd])));
+function hfCommand(toks){
+  const t = toks.filter(w => !HF_FILLER.has(w)).filter((w, i, a) => i === 0 || w !== a[i - 1]);   // "skip skip" is one skip
+  return t.length && t.length <= 4 ? HF_PHRASE.get(t.join(" ")) || null : null;
+}
 function onHandsResult(e){
   if(!hands) return;
-  const muted = Date.now() < ttsUntil;   // don't react to the app's own voice
-  let fin = false, acted = false;
-  for(let i = e.resultIndex; i < e.results.length && !acted; i++){
+  if(hands.mode === "counter") return onCountResult(e);
+  const now = Date.now(), muted = now < ttsUntil;   // don't react to the app's own voice
+  let fin = false;
+  for(let i = e.resultIndex; i < e.results.length; i++){
+    const res = e.results[i], toks = normalize(res[0].transcript).split(" ").filter(Boolean);
+    const u = hands.u[i] || (hands.u[i] = {mark:0, n:0, at:now, toks:[]});
+    if(muted){ u.mark = u.n = toks.length; u.at = now; u.toks = toks; continue; }
+    if(toks.length > u.n && now - u.at >= HF_GAP) u.mark = u.n;   // these words came after a pause: a new phrase starts
+    if(u.mark > toks.length) u.mark = toks.length;
+    u.n = toks.length; u.at = now; u.toks = toks;
+    if(res.isFinal){ fin = true; if(hfTry(i)) return; }
+    else { clearTimeout(hands.hfT); hands.hfT = setTimeout(() => hfTry(i), HF_SETTLE); }
+  }
+  // on iPhone the session stops after a phrase, so listen again with a fresh one
+  if(fin && APPLE_SR && hands && hands.on) handsRestart(200);
+}
+function hfTry(i){
+  const u = hands && hands.on && hands.u[i]; if(!u) return false;
+  const cmd = hfCommand(u.toks.slice(u.mark));
+  u.mark = u.toks.length;   // these words are used up, command or not
+  if(!cmd || !handsTimer(cmd)) return false;
+  if(hands && hands.on) handsRestart(300);
+  return true;
+}
+// Counting reps: every number counts, even mid-sentence
+function onCountResult(e){
+  const muted = Date.now() < ttsUntil;
+  let fin = false;
+  for(let i = e.resultIndex; i < e.results.length; i++){
     const res = e.results[i]; if(res.isFinal) fin = true;
     const toks = normalize(res[0].transcript).split(" ").filter(Boolean);
     const prev = hands.seen[i] || 0;
     hands.seen[i] = Math.max(prev, toks.length);
     if(muted) continue;
-    for(const w of toks.slice(prev)){
-      if(!hands) return;
-      if(hands.mode === "counter") handsCount(w);
-      else if(handsTimer(w)){ acted = true; break; }
-    }
+    for(const w of toks.slice(prev)){ if(!hands) return; handsCount(w); }
   }
-  if(!hands || !hands.on) return;
-  // after a command, and on iPhone after every phrase, listen again with a fresh session
-  if(acted) handsRestart(300);
-  else if(fin && APPLE_SR) handsRestart(200);
+  if(fin && APPLE_SR && hands && hands.on) handsRestart(200);
 }
 function handsCount(w){
   if(/^\d+$/.test(w)){
@@ -3301,20 +3339,20 @@ function handsCount(w){
   if(w === "reset"){ resetCounter(activeCounter()); return; }
   if(w === "stop"){ stopHandsFree(); toast("Hands-free off."); }
 }
-// Returns true when the word was a command that did something
-function handsTimer(w){
+// Runs a workout command; returns true when it did something
+function handsTimer(cmd){
   if(!T) return false;
-  if(/^(pause|paused|pose|paws|wait|hold|stop)$/.test(w)){
+  if(cmd === "pause"){
     if(T.paused || T.waiting) return false;
     handsHeard("pause"); togglePause(); say("Paused.", "coach"); return true;
   }
-  if(/^(resume|resumed|continue|go|play|unpause|start)$/.test(w)){
+  if(cmd === "resume"){
     if(T.waiting){ handsHeard("start"); beginTimer(); return true; }
     if(T.paused){ handsHeard("resume"); togglePause(); say("Go.", "coach"); return true; }
     return false;
   }
-  if(/^(skip|skipped|skips|next)$/.test(w)){ handsHeard("skip"); skipStep(); return true; }
-  if(/^(finish|finished|quit)$/.test(w)){ handsHeard("finish"); finishWorkout(); return true; }
+  if(cmd === "skip"){ handsHeard("skip"); skipStep(); return true; }
+  if(cmd === "finish"){ handsHeard("finish"); finishWorkout(); return true; }
   return false;
 }
 
