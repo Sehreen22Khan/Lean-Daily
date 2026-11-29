@@ -1,6 +1,6 @@
 # Lean Daily
 
-A phone-first web app for losing weight: a daily calorie target, food log, water, home workouts with a timer, voice coach and moving pictures of every move, and a big tap counter for reps. You can talk to it, and Siri can use it. Everything is stored on the phone. No account, no server.
+A phone-first web app for losing weight: a daily calorie target, food log, water, 13 home workouts and 78 exercises with a timer, voice coach and moving pictures of every move, and a big tap counter for reps. You can talk to it, and Siri can use it. Everything is stored on the phone. No account, no server.
 
 Live site: https://sehreen22khan.github.io/Lean-Daily/
 
@@ -13,7 +13,10 @@ Tap the green mic and talk normally. For example:
 - "Add 20 squats", "Switch to push-ups", "One more", "Set the target to 30"
 - "Start today's workout". During a workout: "pause", "resume", "skip", "finish"
 - "Start the kettlebell workout" (one kettlebell, about 23 minutes; the coach tells you when to switch arms)
-- "How do I do a burpee?", "Show me goblet squats" (opens a moving picture of the move and a tip)
+- "Start the stretch routine", "Start the core workout", "Start calisthenics"
+- "Start side plank", "Start kettlebell swings" (a quick set of one exercise)
+- "How do I do a burpee?", "What is a dead bug?", "Show me goblet squats" (opens a moving picture of the move and a tip)
+- "Show me the exercises" (opens the exercise library)
 - "I walked for 30 minutes"
 - "My weight is 78.5", "I weigh 172 pounds"
 - "How am I doing?", "How many calories are left?"
@@ -23,11 +26,35 @@ On the counter, turn on **Count out loud** and count your reps out loud. In a wo
 
 If a browser can't do speech, the mic sheet has a text box. The phone keyboard's own dictation mic works there too.
 
-## Workout pictures
+## Workouts and exercises
 
-Every move has a small moving figure that shows how to do it. Tap a move on a workout card (or on Today's workout) to see it large, with a tip and which workouts use it. During a workout the timer shows the current move, and during rests it shows the next one. If the phone has Reduce Motion turned on, the figures stand still.
+The Workouts tab has two parts.
 
-The figures are drawn by code in `index.html` (search for `MOVES`): each move is a few key poses, and the app moves smoothly between them. No image files are needed, so they work offline.
+**Workouts** are ready-made routines with a timer and voice coach:
+
+| Workout | Level | About | Needs |
+|---|---|---|---|
+| Beginner Fat Burn | Easy | 16 min | nothing |
+| No-Jump Cardio | Easy | 16 min | nothing (no jumping, kind to knees and neighbours) |
+| Home HIIT | Hard | 18 min | nothing |
+| Cardio Burn | Hard | 17 min | nothing (lots of jumping) |
+| Lower Body & Core | Medium | 18 min | nothing |
+| Glutes & Legs | Medium | 21 min | a wall |
+| Core Strength | Medium | 20 min | nothing |
+| Upper Body | Medium | 20 min | a sturdy chair and a doorframe |
+| Calisthenics Basics | Medium | 23 min | a pull-up bar, or a doorframe instead |
+| Kettlebell Strength | Medium | 23 min | 1 kettlebell |
+| Kettlebell Full Body | Hard | 24 min | 1 kettlebell |
+| Stretch & Mobility | Easy | 10 min | nothing |
+| Brisk Walk 30 | Easy | 30 min | somewhere to walk |
+
+**Exercises** is a library of 78 moves in six groups: cardio, legs and glutes, upper body, core, stretches and kettlebell. Search it or pick a group. Tap any exercise to see a large moving picture, a form tip, what you need, and which workouts use it. From there you can start a quick set of just that exercise (for example 3 × 40 seconds with rests), or tap **Count reps** to count it on the counter.
+
+The stretches are everyday stretches. There's no yoga or sun salutation, and no poses that resemble sajdah.
+
+Every move has a small moving figure. During a workout the timer shows the current move, and during rests it shows the next one. If the phone has Reduce Motion turned on, the figures stand still.
+
+The figures are drawn by code in `index.html` (search for `MOVES`): each move is a few key poses, and the app moves smoothly between them. No image files are needed, so they work offline. The exercise list, groups and equipment are in `EXERCISES`, the tips in `CUES`, and the workouts in `PLANS`.
 
 ## iPad and landscape
 

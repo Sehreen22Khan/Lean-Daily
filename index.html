@@ -389,6 +389,7 @@ textarea{min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:12p
 .phase{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.1)}
 .timer.paused .phase{background:#ff8a66;color:#2a0e05}
 .ex{font-family:var(--font-display);font-size:clamp(34px,10vw,52px);font-weight:700;line-height:1}
+.ex.long{font-size:clamp(30px,8.4vw,44px)}
 .cue{opacity:.78;max-width:44ch;font-size:15px}
 .dial{position:relative;flex:1;min-height:150px;display:grid;place-items:center}
 .dial svg{position:absolute;width:min(68vw,300px,38vh);height:min(68vw,300px,38vh);transform:rotate(-90deg)}
@@ -487,6 +488,8 @@ textarea{min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:12p
 .fig .floor{stroke:currentColor;stroke-width:2.5;opacity:.18}
 .fig .mat{fill:currentColor;opacity:.12}
 .fig .wall{fill:currentColor;opacity:.22}
+.fig .bar{stroke:currentColor;stroke-width:4.5;stroke-linecap:round;opacity:.5}
+.fig .rope{opacity:.55}
 .movetiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .mtile{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px 9px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:12.5px;font-weight:600;line-height:1.25;text-align:center;transition:transform .08s,border-color .15s}
 .mtile:hover{border-color:var(--brand)}
@@ -497,6 +500,12 @@ textarea{min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:12p
 .figbtn{flex:1 1 0;min-width:0;max-width:84px;padding:2px;border:0;border-radius:12px;background:var(--bg);transition:transform .08s}
 .figbtn:active{transform:scale(.95)}
 .movefig{background:var(--bg);border-radius:20px;padding:10px 20px}
+.woseg{margin-bottom:2px}
+.exsec{display:flex;flex-direction:column;gap:8px}
+.exsec h3{font-size:15px;margin-top:4px}
+.mtile[hidden],.exsec[hidden]{display:none}
+.extags{display:flex;flex-wrap:wrap;gap:6px}
+.tag.plain{background:var(--bg);color:var(--muted)}
 .movefig .fig{max-width:300px;margin:0 auto}
 .tmain{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"text art" "cue cue";align-items:center;column-gap:12px;row-gap:4px}
 .ttext{grid-area:text;display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
@@ -572,11 +581,13 @@ textarea{min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:12p
   .tfoot .next,.tfoot .hfline{text-align:left}
   .tcontrols{grid-area:ctl;margin:0;max-width:460px}
   .ex{font-size:clamp(34px,5vw,64px)}
+  .ex.long{font-size:clamp(28px,4vw,52px)}
   .tart{width:clamp(120px,min(24vw,34vh),320px)}
 }
 @media (orientation:landscape) and (max-height:520px){
   .timer{row-gap:6px;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom))}
   .ex{font-size:30px}
+  .ex.long{font-size:26px}
   .cue{font-size:13px}
   .play{width:62px;height:62px}
   .play svg{width:26px;height:26px}
@@ -673,6 +684,7 @@ const I = {
   speaker: sv('<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'),
   bulb: sv('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'),
   check: sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 'fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"'),
+  stretch: sv('<circle cx="12" cy="4.2" r="2"/><path d="M12 8.5v6.5M12 15l-3.2 6M12 15l3.2 6M12 10.5 6.5 5M12 10.5l5.5-5.5"/>', 'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"'),
   kettlebell: sv('<path d="M7.6 10.6 6.9 6.2a1.6 1.6 0 0 1 1.6-1.9h7a1.6 1.6 0 0 1 1.6 1.9l-.7 4.4"/><path d="M8.5 20.5a6.5 6.5 0 1 1 7 0z"/>'),
   sparkle: sv('<path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9-1.9 5.6-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M19 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>', 'fill="currentColor"'),
   alert: sv('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>', 'fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"'),
@@ -915,9 +927,61 @@ const CUES = {
   "Goblet squat":"Hold the bell at your chest by the horns. Sit down between your heels, chest up, elbows inside your knees.",
   "Kettlebell swing":"Hike the bell back between your legs, then snap your hips forward so it floats to chest height. Power comes from your hips, not your arms.",
   "Bent-over row":"One hand on your knee, back flat. Pull the bell to your hip and lower it slowly. Switch arms halfway.",
-  "Reverse lunge":"Hold the bell at your chest and step back into a lunge, back knee just above the floor. Alternate legs.",
+  "Goblet reverse lunge":"Hold the bell at your chest and step back into a lunge, back knee just above the floor. Alternate legs.",
   "Overhead press":"Bell resting on your forearm at your shoulder. Brace your stomach and press straight up. Switch arms halfway.",
   "Suitcase march":"Hold the bell at your side, stand tall without leaning, and march slowly. Switch hands halfway.",
+  "Butt kicks":"Jog on the spot and flick your heels up toward your bottom. Stay light on your feet.",
+  "Skaters":"Leap sideways onto one foot and let the other leg swing behind, then leap back. Step instead of leaping to make it easier.",
+  "Skipping":"Small, quick hops on the balls of your feet, turning the rope with your wrists. No rope? Just do the hops.",
+  "Shadow boxing":"Fists up by your chin. Throw quick straight punches, left then right, and keep your feet moving.",
+  "Step jacks":"Step one foot out to the side as your arms go up, then back in. Jumping jacks without the jump.",
+  "Side shuffles":"Knees bent, chest up. Shuffle a few steps sideways and back without crossing your feet.",
+  "Tuck jumps":"Jump straight up and pull your knees toward your chest. Land softly with bent knees.",
+  "Inchworms":"Bend down, walk your hands out to a plank, then walk them back to your feet and stand up.",
+  "Sumo squats":"Feet wide, toes turned out. Sit straight down with your knees pushing out over your toes.",
+  "Wall sit":"Back flat against the wall, slide down until your knees are bent to 90°, and hold.",
+  "Reverse lunges":"Step back into a lunge until your back knee is just above the floor, then step back up. Alternate legs.",
+  "Side lunges":"Take a big step to the side and sit back into that hip, other leg straight. Push back to the middle.",
+  "Calf raises":"Rise up onto your toes, pause, then lower your heels slowly. Hold a wall if you need to.",
+  "Single-leg glute bridge":"On your back, one foot down and the other leg straight. Push your hips up through the planted heel. Switch legs halfway.",
+  "Donkey kicks":"On hands and knees, keep the knee bent and push one foot up toward the ceiling. Switch legs halfway.",
+  "Step-ups":"Step up onto a stair or sturdy step, stand tall, then step down. Switch the leading leg halfway.",
+  "Good mornings":"Hands behind your head, soft knees. Push your hips back with a flat back until you feel your hamstrings, then stand.",
+  "Knee push-ups":"Knees down, body straight from knees to head. Lower your chest, then push back up.",
+  "Incline push-ups":"Hands on a sturdy chair, bench or table edge. Body straight, lower your chest to the edge and push back.",
+  "Chair dips":"Hands on the edge of a sturdy chair behind you. Bend your elbows straight back to lower, then push up.",
+  "Plank shoulder taps":"In a high plank with your feet apart, tap one shoulder with the opposite hand. Keep your hips still.",
+  "Plank up-downs":"From a forearm plank, push up onto one hand, then the other, then lower back down. Swap the leading arm each time.",
+  "Superman":"Lie face down and lift your arms, chest and legs a little off the floor. Hold for a breath, then lower.",
+  "Doorframe rows":"Hold both sides of a sturdy doorframe, feet close to it, and lean back with straight arms. Pull your chest to the frame.",
+  "Pull-ups":"Hang from the bar, pull until your chin is over it, then lower slowly. Too hard for now? Do doorframe rows instead.",
+  "Arm circles":"Arms straight out to the sides. Make small circles, then bigger ones. Switch direction halfway.",
+  "Side plank":"Lie on your side, prop up on your elbow or hand, and lift your hips into a straight line. Switch sides halfway.",
+  "Bicycle crunches":"Hands behind your head. Bring one knee in as the other leg straightens, turning the opposite elbow toward it.",
+  "Leg raises":"Lie flat, legs straight. Raise them up and lower slowly without arching your back. Bend your knees to make it easier.",
+  "Flutter kicks":"On your back, legs straight and just off the floor. Kick them up and down in small, quick moves.",
+  "Dead bug":"On your back, arms up and knees bent over your hips. Lower one arm and the opposite leg toward the floor, then swap.",
+  "Bird dog":"On hands and knees, reach one arm forward and the opposite leg back. Hold for a breath, then swap.",
+  "Hollow hold":"On your back, lift your shoulders and legs a little off the floor, arms by your ears. Press your lower back down and hold.",
+  "Reverse crunches":"On your back with knees bent up, curl your hips off the floor to bring your knees to your chest. Lower slowly.",
+  "Standing side crunches":"Hands behind your head. Lift one knee out to the side and crunch that elbow down to meet it. Alternate sides.",
+  "Neck stretch":"Sit or stand tall. Tilt one ear toward your shoulder and hold, then the other side. Never force it.",
+  "Shoulder stretch":"Bring one arm across your chest and hold it there with the other hand. Switch arms halfway.",
+  "Triceps stretch":"Reach one hand down your upper back and gently press that elbow with your other hand. Switch arms halfway.",
+  "Chest opener":"Clasp your hands behind your back, straighten your arms and lift your chest. Breathe slowly.",
+  "Standing twists":"Feet planted, arms up at chest height. Turn your upper body gently from side to side.",
+  "Toe touches":"Reach up tall, then fold forward and reach toward your toes with soft knees. Roll back up slowly.",
+  "Hamstring stretch":"One heel forward with the leg straight. Push your hips back and lean forward until you feel the back of your leg. Switch legs halfway.",
+  "Quad stretch":"Stand tall and pull one heel toward your bottom, knees together. Hold a wall if you need to. Switch legs halfway.",
+  "Hip flexor stretch":"Kneel on one knee with the other foot forward. Squeeze your bottom and ease your hips forward. Switch sides halfway.",
+  "Calf stretch":"Hands on a wall, one leg back and straight with the heel down. Lean in until you feel your calf. Switch legs halfway.",
+  "Leg swings":"Hold a wall or chair and swing one leg forward and back, relaxed. Switch legs halfway.",
+  "Knee hugs":"Stand tall and hug one knee to your chest, then the other. Hold a wall if you need to.",
+  "Kettlebell thruster":"Hold the bell at your chest, squat down, then drive up and press it overhead in one move.",
+  "Kettlebell sumo deadlift":"Feet wide with the bell between them. Sit your hips back and down, grab the handle, and stand tall.",
+  "Kettlebell high pull":"Hinge and grab the bell with both hands. Snap your hips forward and pull it to your chest, elbows high.",
+  "Kettlebell floor press":"Lie on your back, bell in one hand, elbow on the floor. Press it straight up and lower slowly. Switch arms halfway.",
+  "Kettlebell curl":"Hold the bell by the handle, elbow tucked in. Curl it to your shoulder and lower slowly. Switch arms halfway.",
   "Rest":"Breathe and sip some water. Next exercise coming up."
 };
 const PLANS = [
@@ -939,14 +1003,91 @@ const PLANS = [
   {id:"kettlebell",name:"Kettlebell Strength",short:"Bell",level:"Medium",met:6,gear:"1 kettlebell",
    desc:"Start with a weight you can swing 15 times with good form, often 6 to 12 kg. New to swings? Do deadlifts instead until the hip hinge feels natural.",
    warm:[["March in place",60],["Halo",40],["Kettlebell deadlift",40]],rounds:3,rest:30,
-   block:[["Goblet squat",40],["Kettlebell swing",30],["Bent-over row",40],["Reverse lunge",40],["Overhead press",40],["Suitcase march",40]],
+   block:[["Goblet squat",40],["Kettlebell swing",30],["Bent-over row",40],["Goblet reverse lunge",40],["Overhead press",40],["Suitcase march",40]],
    cool:[["Full body stretch",60]]},
   {id:"walk",name:"Brisk Walk 30",short:"Walk",level:"Easy",met:4,
    desc:"Outdoors or on a treadmill. Great on rest days.",
    warm:[],rounds:1,rest:0,
    block:[["Easy walk",300],["Brisk walk",600],["Fast walk",120],["Brisk walk",480],["Easy walk",300]],
+   cool:[]},
+  {id:"quiet",name:"No-Jump Cardio",short:"Quiet",level:"Easy",met:5,icon:"flame",
+   desc:"Gets your heart rate up with no jumping. Kind to your knees and to the neighbours downstairs.",
+   warm:[["March in place",60]],rounds:3,rest:15,
+   block:[["Step jacks",40],["Shadow boxing",40],["Side shuffles",40],["Standing side crunches",40],["March in place",40]],
+   cool:[["Full body stretch",60]]},
+  {id:"cardio",name:"Cardio Burn",short:"Cardio",level:"Hard",met:8,
+   desc:"Fast and sweaty, with lots of jumping. Wear good shoes and use a soft floor.",
+   warm:[["March in place",60],["Butt kicks",40]],rounds:4,rest:15,
+   block:[["Skaters",30],["Skipping",40],["Tuck jumps",20],["Shadow boxing",30],["Mountain climbers",30]],
+   cool:[["Full body stretch",60]]},
+  {id:"upper",name:"Upper Body",short:"Arms",level:"Medium",met:4.5,gear:"a sturdy chair",
+   desc:"Chest, back, shoulders and arms, with just a chair and a doorframe.",
+   warm:[["March in place",60],["Arm circles",40]],rounds:3,rest:20,
+   block:[["Incline push-ups",40],["Doorframe rows",40],["Chair dips",40],["Plank shoulder taps",30],["Superman",30],["Knee push-ups",30]],
+   cool:[["Chest opener",40],["Triceps stretch",60]]},
+  {id:"core",name:"Core Strength",short:"Core",level:"Medium",met:4,icon:"target",
+   desc:"A strong middle for better posture and a flatter belly. Slow and controlled beats fast.",
+   warm:[["March in place",60],["Standing side crunches",40]],rounds:3,rest:20,
+   block:[["Dead bug",40],["Bird dog",40],["Bicycle crunches",30],["Side plank",40],["Reverse crunches",30],["Hollow hold",30]],
+   cool:[["Knee hugs",40],["Full body stretch",60]]},
+  {id:"glutes",name:"Glutes & Legs",short:"Glutes",level:"Medium",met:5,gear:"a wall",
+   desc:"Strengthens and shapes your legs and bottom.",
+   warm:[["March in place",60],["Leg swings",60]],rounds:3,rest:20,
+   block:[["Sumo squats",40],["Reverse lunges",40],["Single-leg glute bridge",40],["Donkey kicks",40],["Wall sit",40],["Calf raises",30]],
+   cool:[["Quad stretch",60],["Hip flexor stretch",60]]},
+  {id:"cali",name:"Calisthenics Basics",short:"Cali",level:"Medium",met:5,gear:"a pull-up bar or a doorframe",
+   desc:"The classic bodyweight moves. No bar? Do doorframe rows instead of pull-ups.",
+   warm:[["Arm circles",40],["Jumping jacks",60]],rounds:3,rest:30,
+   block:[["Push-ups",40],["Bodyweight squats",40],["Pull-ups",30],["Chair dips",40],["Reverse lunges",40],["Hollow hold",30]],
+   cool:[["Chest opener",40],["Hamstring stretch",60]]},
+  {id:"bell2",name:"Kettlebell Full Body",short:"Bell 2",level:"Hard",met:7,gear:"1 kettlebell",icon:"kettlebell",
+   desc:"The next step after Kettlebell Strength: the same bell, harder moves.",
+   warm:[["March in place",60],["Halo",40],["Kettlebell deadlift",40]],rounds:3,rest:30,
+   block:[["Kettlebell thruster",40],["Kettlebell high pull",30],["Kettlebell sumo deadlift",40],["Kettlebell floor press",40],["Kettlebell curl",40],["Kettlebell swing",30]],
+   cool:[["Hamstring stretch",60],["Chest opener",40]]},
+  {id:"stretch",name:"Stretch & Mobility",short:"Stretch",level:"Easy",met:2.3,icon:"stretch",
+   desc:"Everyday stretches, no yoga poses. Good on rest days, after a workout, or after a long day sitting.",
+   warm:[],rounds:1,rest:0,
+   block:[["Neck stretch",40],["Arm circles",30],["Shoulder stretch",60],["Triceps stretch",60],["Chest opener",30],["Standing twists",30],["Leg swings",60],["Knee hugs",30],["Quad stretch",60],["Hamstring stretch",60],["Hip flexor stretch",60],["Calf stretch",60],["Toe touches",30]],
    cool:[]}
 ];
+/* ---------- exercise library ---------- */
+// Every move in the app: [name, group, what you need, can you count reps]
+const EX_GROUPS = [["cardio","Cardio"],["legs","Legs & glutes"],["upper","Upper body"],["core","Core"],["stretch","Stretches"],["bell","Kettlebell"]];
+const GEAR = {wall:"a wall", chair:"a sturdy chair or bench", step:"a stair or sturdy step", door:"a sturdy doorframe", bar:"a pull-up bar", bell:"a kettlebell", rope:"a skipping rope (optional)"};
+const GEAR_SHORT = {wall:"Wall", chair:"Chair", step:"Step", door:"Doorframe", bar:"Pull-up bar", bell:"Kettlebell", rope:"Rope"};
+const EXERCISES = [
+  ["March in place","cardio","",0], ["Jumping jacks","cardio","",1], ["Step jacks","cardio","",1], ["High knees","cardio","",0], ["Butt kicks","cardio","",0],
+  ["Skipping","cardio","rope",1], ["Shadow boxing","cardio","",0], ["Side shuffles","cardio","",0], ["Skaters","cardio","",1], ["Burpees","cardio","",1],
+  ["Mountain climbers","cardio","",1], ["Jump squats","cardio","",1], ["Tuck jumps","cardio","",1], ["Inchworms","cardio","",1],
+  ["Easy walk","cardio","",0], ["Brisk walk","cardio","",0], ["Fast walk","cardio","",0],
+  ["Bodyweight squats","legs","",1], ["Sumo squats","legs","",1], ["Forward lunges","legs","",1], ["Reverse lunges","legs","",1], ["Side lunges","legs","",1],
+  ["Wall sit","legs","wall",0], ["Glute bridges","legs","",1], ["Single-leg glute bridge","legs","",1], ["Donkey kicks","legs","",1],
+  ["Side-lying leg raises","legs","",1], ["Step-ups","legs","step",1], ["Calf raises","legs","",1], ["Good mornings","legs","",1],
+  ["Wall push-ups","upper","wall",1], ["Incline push-ups","upper","chair",1], ["Knee push-ups","upper","",1], ["Push-ups","upper","",1],
+  ["Chair dips","upper","chair",1], ["Doorframe rows","upper","door",1], ["Pull-ups","upper","bar",1], ["Plank shoulder taps","upper","",1],
+  ["Plank up-downs","upper","",1], ["Superman","upper","",1], ["Arm circles","upper","",0],
+  ["Plank","core","",0], ["Side plank","core","",0], ["Crunches","core","",1], ["Bicycle crunches","core","",1], ["Reverse crunches","core","",1],
+  ["Leg raises","core","",1], ["Flutter kicks","core","",0], ["Dead bug","core","",1], ["Bird dog","core","",1], ["Hollow hold","core","",0],
+  ["Standing side crunches","core","",1],
+  ["Full body stretch","stretch","",0], ["Neck stretch","stretch","",0], ["Shoulder stretch","stretch","",0], ["Triceps stretch","stretch","",0],
+  ["Chest opener","stretch","",0], ["Standing twists","stretch","",0], ["Toe touches","stretch","",0], ["Hamstring stretch","stretch","",0],
+  ["Quad stretch","stretch","",0], ["Hip flexor stretch","stretch","",0], ["Calf stretch","stretch","wall",0], ["Leg swings","stretch","",0], ["Knee hugs","stretch","",0],
+  ["Kettlebell deadlift","bell","bell",1], ["Kettlebell sumo deadlift","bell","bell",1], ["Goblet squat","bell","bell",1], ["Kettlebell swing","bell","bell",1],
+  ["Halo","bell","bell",1], ["Goblet reverse lunge","bell","bell",1], ["Kettlebell thruster","bell","bell",1], ["Overhead press","bell","bell",1],
+  ["Bent-over row","bell","bell",1], ["Kettlebell high pull","bell","bell",1], ["Kettlebell floor press","bell","bell",1], ["Kettlebell curl","bell","bell",1],
+  ["Suitcase march","bell","bell",0]
+].map(([name, group, gear, reps]) => ({name, group, gear, reps:!!reps}));
+const EX_BY_NAME = Object.fromEntries(EXERCISES.map(e => [e.name, e]));
+const EX_GROUP_NAME = Object.fromEntries(EX_GROUPS);
+// A quick set of one exercise: [rounds, seconds each, rest between, effort (MET)]
+const QUICK = {cardio:[3,40,20,7], legs:[3,40,20,5], upper:[3,40,20,4.5], core:[3,30,20,4], stretch:[2,40,10,2.3], bell:[3,40,30,6]};
+function quickPlan(name){
+  const e = EX_BY_NAME[name]; if(!e) return null;
+  const walk = {"Easy walk":3, "Brisk walk":4.3, "Fast walk":5}[name];
+  const [rounds, secs, rest, met] = walk ? [1, 600, 0, walk] : QUICK[e.group];
+  return {id:"move:" + name, name, short:name, level:"Easy", met, quick:true, desc:"", warm:[], rounds, rest, block:[[name, secs]], cool:[]};
+}
 const WEEK = [["Mon","hiit"],["Tue","walk"],["Wed","lower"],["Thu","walk"],["Fri","beginner"],["Sat","walk"],["Sun",null]];
 /* ---------- exercise illustrations ---------- */
 // Simple animated figures that show each move. Only figureSVG() and MOVES are used by the rest of the app.
@@ -961,6 +1102,10 @@ const pose = o => Object.assign({}, STAND, o);
 const PLANK = {p:[100,124.4], t:63.8, a:{t:[139.5,150], bend:1}, b:{t:[135.5,150], bend:1}, k:{t:[48,150], bend:-1}, l:{t:[44,150], bend:-1}};
 const CROUCH = {p:[92,126], t:64, a:{t:[126,150], bend:1}, b:{t:[122,150], bend:1}, k:{t:[103,150], bend:-1}, l:{t:[99,150], bend:-1}};
 const GOBLET = {r:[13,16], from:"N", bend:1};
+const QUAD = {p:[80,121], t:68.7, tilt:14, a:[0,0], b:[0,0], k:[0,-90], l:[0,-90]};       // on hands and knees
+const ONBACK = {p:[104,141], t:-90, a:[90,90], b:[88,88]};                                  // lying face up, head left
+const HIPS = {a:{r:[7,-3], from:"P", bend:-1}, b:{r:[3,-3], from:"P", bend:-1}};            // hands on hips
+const CHEST = {a:{t:[104,72], bend:-1}, b:{t:[96,72], bend:1}};                             // facing you, hands together at the chest
 const walk = (dur, swing) => ({dur, frames:[
   pose({p:[100,93], t:4, a:[-swing,-swing*.5], b:[swing,swing*1.7], k:[28,8], l:[-22,-35]}),
   pose({p:[100,93], t:4, a:[swing,swing*1.7], b:[-swing,-swing*.5], k:[-22,-35], l:[28,8]})]});
@@ -1015,6 +1160,198 @@ const MOVES = {
     pose({t:16, a:[150,148], b:[-178,158], k:[6,4], l:[-6,-4]}),
     pose({a:[172,176], b:[-172,-176], k:[6,4], l:[-6,-4]}),
     pose({t:-16, a:[178,-158], b:[-150,-148], k:[6,4], l:[-6,-4]})]},
+  /* ----- more cardio ----- */
+  "Butt kicks": {dur:.6, peak:0, frames:[
+    pose({p:[100,90], t:4, a:[-30,60], b:[40,130], k:[8,-150], l:[3,0]}),
+    pose({p:[100,90], t:4, a:[40,130], b:[-30,60], k:[3,0], l:[8,-150]})]},
+  "Skaters": {dur:1.6, front:true, peak:0, frames:[
+    pose({p:[76,100], a:[-40,-60], b:[-60,-80], k:{t:[62,138], bend:-1}, l:{t:[68,150], bend:1}}),
+    pose({p:[100,86], a:[10,20], b:[-10,-20], k:[8,2], l:[-8,-2]}),
+    pose({p:[124,100], a:[60,80], b:[40,60], k:{t:[132,150], bend:-1}, l:{t:[138,138], bend:1}}),
+    pose({p:[100,86], a:[10,20], b:[-10,-20], k:[8,2], l:[-8,-2]})]},
+  "Skipping": {dur:.7, front:true, rope:true, frames:[
+    pose({p:[100,85], a:[25,70], b:[-25,-70], k:[3,1], l:[-3,-1], rope:236}),
+    pose({p:[100,92], a:[20,55], b:[-20,-55], k:{t:[106,150], bend:-1}, l:{t:[94,150], bend:1}, rope:-100})]},
+  "Shadow boxing": {dur:1.6, peak:0, frames:[
+    pose({p:[100,94], t:4, a:[88,90], b:[30,160], k:{t:[116,150], bend:-1}, l:{t:[86,150], bend:-1}}),
+    pose({p:[100,94], t:2, a:[30,165], b:[30,160], k:{t:[116,150], bend:-1}, l:{t:[86,150], bend:-1}}),
+    pose({p:[102,94], t:8, a:[30,165], b:[86,90], k:{t:[116,150], bend:-1}, l:{t:[86,150], bend:-1}}),
+    pose({p:[100,94], t:2, a:[30,165], b:[30,160], k:{t:[116,150], bend:-1}, l:{t:[86,150], bend:-1}})]},
+  "Step jacks": {dur:2.4, front:true, frames:[
+    pose({}),
+    pose({p:[100,95], a:[140,160], b:[-150,-165], k:{t:[128,150], bend:-1}, l:{t:[92,150], bend:1}}),
+    pose({}),
+    pose({p:[100,95], a:[150,165], b:[-140,-160], k:{t:[108,150], bend:-1}, l:{t:[72,150], bend:1}})]},
+  "Side shuffles": {dur:2.4, front:true, frames:[
+    pose({p:[80,100], a:[22,60], b:[-22,-60], k:{t:[104,150], bend:-1}, l:{t:[58,150], bend:1}}),
+    pose({p:[100,97], a:[22,60], b:[-22,-60], k:{t:[112,150], bend:-1}, l:{t:[88,150], bend:1}}),
+    pose({p:[120,100], a:[22,60], b:[-22,-60], k:{t:[142,150], bend:-1}, l:{t:[96,150], bend:1}}),
+    pose({p:[100,97], a:[22,60], b:[-22,-60], k:{t:[112,150], bend:-1}, l:{t:[88,150], bend:1}})]},
+  "Tuck jumps": {dur:1.3, frames:[
+    pose({p:[90,114], t:24, a:[-40,-20], b:[-44,-24], k:{t:[104,150], bend:-1}, l:{t:[100,150], bend:-1}}),
+    pose({p:[100,70], t:6, a:[50,120], b:[46,116], k:[90,15], l:[86,12]})]},
+  "Inchworms": {dur:5, frames:[
+    pose({p:[64,92]}),
+    pose({p:[62,92], t:126, tilt:12, a:{t:[100,150], bend:1}, b:{t:[98,150], bend:1}, k:[2,0], l:[0,0]}),
+    pose({p:[116,124.4], t:63.8, a:{t:[155.5,150], bend:1}, b:{t:[151.5,150], bend:1}, k:{t:[66,150], bend:-1}, l:{t:[62,150], bend:-1}}),
+    pose({p:[62,92], t:126, tilt:12, a:{t:[100,150], bend:1}, b:{t:[98,150], bend:1}, k:[2,0], l:[0,0]})]},
+  /* ----- more legs and glutes ----- */
+  "Sumo squats": {dur:2.6, front:true, frames:[
+    pose({p:[100,94], ...CHEST, k:{t:[128,150], bend:-1}, l:{t:[72,150], bend:1}}),
+    pose({p:[100,118], a:{t:[104,96], bend:-1}, b:{t:[96,96], bend:1}, k:{t:[130,150], bend:-1}, l:{t:[70,150], bend:1}})]},
+  "Wall sit": {dur:3, wall:52, frames:[
+    pose({p:[66,121], a:{t:[86,119], bend:1}, b:{t:[84,119], bend:1}, k:{t:[95,150], bend:-1}, l:{t:[93,150], bend:-1}}),
+    pose({p:[66,120], tilt:-4, a:{t:[86,118], bend:1}, b:{t:[84,118], bend:1}, k:{t:[95,150], bend:-1}, l:{t:[93,150], bend:-1}})]},
+  "Reverse lunges": {dur:4, frames:[
+    pose({...HIPS, k:{t:[104,150], bend:-1}, l:{t:[100,150], bend:-1}}),
+    pose({p:[94,122], t:2, ...HIPS, k:{t:[108,150], bend:-1}, l:{t:[58,150], bend:-1}}),
+    pose({...HIPS, k:{t:[104,150], bend:-1}, l:{t:[100,150], bend:-1}}),
+    pose({p:[94,122], t:2, ...HIPS, k:{t:[58,150], bend:-1}, l:{t:[108,150], bend:-1}})]},
+  "Side lunges": {dur:4, front:true, frames:[
+    pose({...CHEST}),
+    pose({p:[120,116], t:8, a:{t:[126,94], bend:-1}, b:{t:[118,94], bend:1}, k:{t:[146,150], bend:-1}, l:{t:[66,150], bend:1}}),
+    pose({...CHEST}),
+    pose({p:[80,116], t:-8, a:{t:[82,94], bend:-1}, b:{t:[74,94], bend:1}, k:{t:[134,150], bend:-1}, l:{t:[54,150], bend:1}})]},
+  "Calf raises": {dur:1.8, feet:true, frames:[
+    pose({a:[4,8], b:[-4,-2], k:[1,0], l:[-1,0]}),
+    pose({p:[100,85], a:[4,8], b:[-4,-2], k:[1,0], l:[-1,0]})]},
+  "Single-leg glute bridge": {dur:2.6, mat:true, frames:[
+    pose({p:[108,140], t:-88, a:{t:[100,147], bend:-1}, b:{t:[96,147], bend:-1}, k:[100,100], l:{t:[138,150], bend:-1}}),
+    pose({p:[104,120], t:-114, tilt:24, a:{t:[100,147], bend:-1}, b:{t:[96,147], bend:-1}, k:[114,114], l:{t:[138,150], bend:-1}})]},
+  "Donkey kicks": {dur:2, mat:true, frames:[
+    pose(QUAD),
+    pose({...QUAD, k:[-90,180]})]},
+  "Step-ups": {dur:3.2, box:[108,122,52,28], frames:[
+    pose({p:[88,92]}),
+    pose({p:[100,104], t:12, a:[-20,-10], b:[20,40], k:{t:[124,122], bend:-1}, l:{t:[88,150], bend:-1}}),
+    pose({p:[126,64], k:{t:[130,122], bend:-1}, l:{t:[126,122], bend:-1}}),
+    pose({p:[100,104], t:6, a:[20,40], b:[-20,-10], k:{t:[124,122], bend:-1}, l:{t:[88,150], bend:-1}})]},
+  "Good mornings": {dur:2.8, frames:[
+    pose({a:{r:[-5,-3], from:"H", bend:1}, b:{r:[-6,-4], from:"H", bend:1}}),
+    pose({p:[86,94], t:74, a:{r:[-5,-3], from:"H", bend:1}, b:{r:[-6,-4], from:"H", bend:1}, k:{t:[102,150], bend:-1}, l:{t:[98,150], bend:-1}})]},
+  /* ----- more upper body ----- */
+  "Knee push-ups": {dur:2.2, mat:true, frames:[
+    pose({p:[82.8,132.1], t:52, a:[0,0], b:[0,0], k:[-51.8,-130], l:[-51.8,-124]}),
+    pose({p:[88.3,143.6], t:77.4, tilt:-6, a:{t:[117.5,150], bend:1}, b:{t:[115.5,150], bend:1}, k:[-77.3,-130], l:[-77.3,-124]})]},
+  "Incline push-ups": {dur:2.2, box:[128,112,44,38], frames:[
+    pose({p:[87,109], t:45, a:{t:[140,112], bend:1}, b:{t:[138,112], bend:1}, k:{t:[46,150], bend:-1}, l:{t:[44,150], bend:-1}}),
+    pose({p:[93.5,116.7], t:55, a:{t:[140,112], bend:1}, b:{t:[138,112], bend:1}, k:{t:[46,150], bend:-1}, l:{t:[44,150], bend:-1}})]},
+  "Chair dips": {dur:2.2, box:[34,104,46,46], frames:[
+    pose({p:[88,106], t:-4, a:{t:[78,104], bend:1}, b:{t:[76,104], bend:1}, k:{t:[124,150], bend:-1}, l:{t:[120,150], bend:-1}}),
+    pose({p:[88,124], t:-6, a:{t:[78,104], bend:1}, b:{t:[76,104], bend:1}, k:{t:[124,150], bend:-1}, l:{t:[120,150], bend:-1}})]},
+  "Plank shoulder taps": {dur:2, mat:true, frames:[
+    pose(PLANK),
+    pose({...PLANK, a:{r:[-3,7], from:"N", bend:1}}),
+    pose(PLANK),
+    pose({...PLANK, b:{r:[-3,7], from:"N", bend:1}})]},
+  "Plank up-downs": {dur:2.8, mat:true, frames:[
+    pose(PLANK),
+    pose({p:[100,134.6], t:74.7, a:[0,90], b:[0,88], k:{t:[44,150], bend:-1}, l:{t:[40,150], bend:-1}})]},
+  "Superman": {dur:2.6, mat:true, frames:[
+    pose({p:[80,141], t:90, a:[92,92], b:[94,94], k:[-90,-90], l:[-92,-92]}),
+    pose({p:[80,141], t:80, tilt:-8, a:[106,106], b:[108,108], k:[-106,-106], l:[-108,-108]})]},
+  "Doorframe rows": {dur:2.4, wall:158, frames:[
+    pose({p:[130.2,95.5], t:-20, a:{t:[156,74], bend:1}, b:{t:[156,78], bend:1}, k:{t:[150,150], bend:-1}, l:{t:[147,150], bend:-1}}),
+    pose({p:[141.9,92.6], t:-8, a:{t:[156,74], bend:1}, b:{t:[156,78], bend:1}, k:{t:[150,150], bend:-1}, l:{t:[147,150], bend:-1}})]},
+  "Pull-ups": {dur:2.8, bar:[64,156,8], frames:[
+    pose({p:[110,97], a:{t:[114,8], bend:1}, b:{t:[110,8], bend:1}, k:[-24,-70], l:[-20,-60]}),
+    pose({p:[110,61], tilt:-10, a:{t:[114,8], bend:1}, b:{t:[110,8], bend:1}, k:[-24,-70], l:[-20,-60]})]},
+  "Arm circles": {dur:1.2, front:true, frames:[
+    pose({a:[82,82], b:[-82,-82]}),
+    pose({a:[90,96], b:[-90,-96]}),
+    pose({a:[98,98], b:[-98,-98]}),
+    pose({a:[90,84], b:[-90,-84]})]},
+  /* ----- more core ----- */
+  "Side plank": {dur:3.2, front:true, peak:0, frames:[
+    pose({p:[100,113.4], t:-58, a:[180,180], b:[0,0], k:{t:[149.5,144], bend:-1}, l:[58,58]}),
+    pose({p:[100,113.4], t:-58, a:{r:[9,-9], from:"P", bend:1}, b:[0,0], k:{t:[149.5,144], bend:-1}, l:[58,58]})]},
+  "Bicycle crunches": {dur:1.6, mat:true, frames:[
+    pose({p:[108,141], t:-62, tilt:14, a:{r:[-7,-1], from:"H", bend:1}, b:{r:[-8,0], from:"H", bend:1}, k:[205,95], l:[112,112]}),
+    pose({p:[108,141], t:-62, tilt:14, a:{r:[-7,-1], from:"H", bend:1}, b:{r:[-8,0], from:"H", bend:1}, k:[112,112], l:[205,95]})]},
+  "Leg raises": {dur:2.8, mat:true, frames:[
+    pose({...ONBACK, k:[96,96], l:[98,98]}),
+    pose({...ONBACK, k:[176,176], l:[178,178]})]},
+  "Flutter kicks": {dur:.6, mat:true, frames:[
+    pose({...ONBACK, t:-84, tilt:8, k:[100,100], l:[110,110]}),
+    pose({...ONBACK, t:-84, tilt:8, k:[110,110], l:[100,100]})]},
+  "Dead bug": {dur:3.2, mat:true, frames:[
+    pose({...ONBACK, a:[180,180], b:[178,178], k:[180,90], l:[178,88]}),
+    pose({...ONBACK, a:[180,180], b:[-100,-100], k:[100,100], l:[178,88]}),
+    pose({...ONBACK, a:[180,180], b:[178,178], k:[180,90], l:[178,88]}),
+    pose({...ONBACK, a:[-100,-100], b:[178,178], k:[180,90], l:[100,100]})]},
+  "Bird dog": {dur:3.4, mat:true, frames:[
+    pose(QUAD),
+    pose({...QUAD, a:[92,92], l:[-90,-90]}),
+    pose(QUAD),
+    pose({...QUAD, b:[92,92], k:[-90,-90]})]},
+  "Hollow hold": {dur:3, mat:true, frames:[
+    pose({p:[102,142], t:-78, tilt:10, a:[-104,-104], b:[-106,-106], k:[106,106], l:[107,107]}),
+    pose({p:[102,142], t:-80, tilt:10, a:[-100,-100], b:[-102,-102], k:[103,103], l:[104,104]})]},
+  "Reverse crunches": {dur:2.2, mat:true, frames:[
+    pose({...ONBACK, k:[180,90], l:[178,88]}),
+    pose({...ONBACK, p:[100,133], t:-102, a:[92,92], b:[90,90], k:[215,130], l:[213,128]})]},
+  "Standing side crunches": {dur:3.2, front:true, frames:[
+    pose({a:[122,-112], b:[-122,112]}),
+    pose({t:16, a:[106,-128], b:[-138,96], k:[72,-4]}),
+    pose({a:[122,-112], b:[-122,112]}),
+    pose({t:-16, a:[138,-96], b:[-106,128], l:[-72,4]})]},
+  /* ----- stretches (everyday stretches, no yoga poses) ----- */
+  "Neck stretch": {dur:6, front:true, frames:[
+    pose({tilt:22, a:{t:[100,22], bend:-1}}),
+    pose({tilt:-22, b:{t:[100,22], bend:1}})]},
+  "Shoulder stretch": {dur:4.4, front:true, frames:[
+    pose({a:[-90,-90], b:[-10,140]}),
+    pose({a:[-96,-96], b:[-14,136]})]},
+  "Triceps stretch": {dur:4.4, front:true, frames:[
+    pose({a:[172,-12], b:{t:[118,26], bend:-1}}),
+    pose({a:[176,-8], b:{t:[118,22], bend:-1}})]},
+  "Chest opener": {dur:4, frames:[
+    pose({a:[-36,-40], b:[-34,-38]}),
+    pose({t:-4, tilt:-12, a:[-58,-62], b:[-56,-60]})]},
+  "Standing twists": {dur:2.6, front:true, frames:[
+    pose({a:[90,-90], b:[-90,90]}),
+    pose({a:[90,90], b:[62,100]}),
+    pose({a:[90,-90], b:[-90,90]}),
+    pose({a:[-62,-100], b:[-90,-90]})]},
+  "Toe touches": {dur:3.4, frames:[
+    pose({a:[176,178], b:[174,176]}),
+    pose({p:[92,92], t:118, tilt:12, a:{t:[108,148], bend:1}, b:{t:[106,148], bend:1}, k:[3,0], l:[1,0]})]},
+  "Hamstring stretch": {dur:4.4, frames:[
+    pose({p:[94,102], t:46, a:{t:[118,124], bend:1}, b:{t:[116,124], bend:1}, k:{t:[126,150], bend:-1}, l:{t:[88,150], bend:-1}}),
+    pose({p:[92,102], t:60, a:{t:[122,134], bend:1}, b:{t:[120,134], bend:1}, k:{t:[126,150], bend:-1}, l:{t:[88,150], bend:-1}})]},
+  "Quad stretch": {dur:4.4, frames:[
+    pose({a:{t:[83,94], bend:1}, b:[60,80], k:[-15,-160], l:[-1,0]}),
+    pose({t:-3, a:{t:[80,95], bend:1}, b:[64,84], k:[-20,-158], l:[-1,0]})]},
+  "Hip flexor stretch": {dur:4.4, frames:[
+    pose({p:[92,124], t:-2, a:[178,180], b:{t:[122,116], bend:1}, k:[-24.8,-90], l:{t:[134,150], bend:-1}}),
+    pose({p:[96,125], t:-6, tilt:-4, a:[172,176], b:{t:[124,116], bend:1}, k:[-33,-90], l:{t:[134,150], bend:-1}})]},
+  "Calf stretch": {dur:4.4, wall:158, frames:[
+    pose({p:[96,108], t:40, a:{t:[156,74], bend:1}, b:{t:[156,78], bend:1}, k:{t:[56,150], bend:-1}, l:{t:[122,150], bend:-1}}),
+    pose({p:[98,107], t:44, a:{t:[156,74], bend:1}, b:{t:[156,78], bend:1}, k:{t:[56,150], bend:-1}, l:{t:[124,150], bend:-1}})]},
+  "Leg swings": {dur:1.5, frames:[
+    pose({t:-4, a:[-20,0], b:[70,80], k:[60,60], l:[-1,0]}),
+    pose({t:6, a:[30,40], b:[60,70], k:[-40,-40], l:[-1,0]})]},
+  "Knee hugs": {dur:3.2, frames:[
+    pose({}),
+    pose({p:[100,93], t:-2, a:{t:[126,98], bend:1}, b:{t:[124,96], bend:1}, k:[98,4], l:[-1,0]}),
+    pose({}),
+    pose({p:[100,93], t:-2, a:{t:[126,98], bend:1}, b:{t:[124,96], bend:1}, k:[-1,0], l:[98,4]})]},
+  /* ----- more kettlebell ----- */
+  "Kettlebell thruster": {dur:2.6, bell:"ab", frames:[
+    pose({p:[84,122], t:18, a:GOBLET, b:GOBLET, k:{t:[104,150], bend:-1}, l:{t:[98,150], bend:-1}, bo:[2,9]}),
+    pose({a:[178,178], b:[176,176], k:{t:[104,150], bend:-1}, l:{t:[98,150], bend:-1}, bo:[0,-4]})]},
+  "Kettlebell sumo deadlift": {dur:2.8, front:true, bell:"ab", bz:"front", peak:0, frames:[
+    pose({p:[100,124], a:{t:[101,135], bend:-1}, b:{t:[99,135], bend:1}, k:{t:[130,150], bend:-1}, l:{t:[70,150], bend:1}, bo:[0,5]}),
+    pose({p:[100,94], a:{t:[101,96], bend:-1}, b:{t:[99,96], bend:1}, k:{t:[128,150], bend:-1}, l:{t:[72,150], bend:1}, bo:[0,5]})]},
+  "Kettlebell high pull": {dur:2, bell:"ab", frames:[
+    pose({p:[82,100], t:62, a:{t:[110,130], bend:1}, b:{t:[108,130], bend:1}, k:{t:[103,150], bend:-1}, l:{t:[99,150], bend:-1}, bo:[0,10]}),
+    pose({t:-2, a:{t:[114,62], bend:-1}, b:{t:[112,62], bend:-1}, k:{t:[103,150], bend:-1}, l:{t:[99,150], bend:-1}, bo:[0,10]})]},
+  "Kettlebell floor press": {dur:2.4, mat:true, bell:"a", frames:[
+    pose({p:[110,141], t:-90, a:[90,180], b:[88,88], k:{t:[146,150], bend:-1}, l:{t:[142,150], bend:-1}, bo:[0,-7]}),
+    pose({p:[110,141], t:-90, a:[180,180], b:[88,88], k:{t:[146,150], bend:-1}, l:{t:[142,150], bend:-1}, bo:[0,-7]})]},
+  "Kettlebell curl": {dur:2.2, bell:"a", frames:[
+    pose({a:[2,4], bo:[0,10]}),
+    pose({a:[4,150], bo:[4,8]})]},
   "Rest": {dur:4, frames:[
     pose({a:{r:[7,-3], from:"P", bend:-1}, b:{r:[3,-3], from:"P", bend:-1}}),
     pose({p:[100,91], a:{r:[7,-3], from:"P", bend:-1}, b:{r:[3,-3], from:"P", bend:-1}})]},
@@ -1035,7 +1372,7 @@ const MOVES = {
   "Bent-over row": {dur:2.2, bell:"a", frames:[
     pose({p:[86,98], t:62, a:{t:[126,118], bend:1}, b:{t:[110,117], bend:1}, k:{t:[104,150], bend:-1}, l:{t:[100,150], bend:-1}}),
     pose({p:[86,98], t:62, a:{t:[103,99], bend:1}, b:{t:[110,117], bend:1}, k:{t:[104,150], bend:-1}, l:{t:[100,150], bend:-1}})]},
-  "Reverse lunge": {dur:2.6, bell:"ab", bo:[2,9], frames:[
+  "Goblet reverse lunge": {dur:2.6, bell:"ab", bo:[2,9], frames:[
     pose({a:GOBLET, b:GOBLET, k:{t:[104,150], bend:-1}, l:{t:[100,150], bend:-1}}),
     pose({p:[92,122], t:4, a:GOBLET, b:GOBLET, k:{t:[106,150], bend:-1}, l:{t:[58,150], bend:-1}})]},
   "Overhead press": {dur:2.2, bell:"a", frames:[
@@ -1056,8 +1393,11 @@ const down = (o, deg, len) => [o[0] + Math.sin(deg * Math.PI / 180) * len, o[1] 
 const up = (o, deg, len) => [o[0] + Math.sin(deg * Math.PI / 180) * len, o[1] - Math.cos(deg * Math.PI / 180) * len];
 function rig(f, front){
   const P = f.p, N = up(P, f.t, FIG.torso), H = up(N, f.t + (f.tilt || 0), FIG.neck);
-  const sA = front ? [N[0] + 12, N[1] + 4] : N, sB = front ? [N[0] - 12, N[1] + 4] : N;
-  const hA = front ? [P[0] + 7, P[1]] : P, hB = front ? [P[0] - 7, P[1]] : P;
+  // Facing the viewer: shoulders and hips sit either side of the spine, even when leaning
+  const ux = (N[0] - P[0]) / FIG.torso, uy = (N[1] - P[1]) / FIG.torso;
+  const side = (o, w, d) => [o[0] - uy * w - ux * d, o[1] + ux * w - uy * d];
+  const sA = front ? side(N, 12, 4) : N, sB = front ? side(N, -12, 4) : N;
+  const hA = front ? side(P, 7, 0) : P, hB = front ? side(P, -7, 0) : P;
   const base = {N, P, H};
   const limb = (spec, root, L1, L2) => {
     if(Array.isArray(spec)){ const j = down(root, spec[0], L1); return [j, down(j, spec[1], L2)]; }
@@ -1066,11 +1406,19 @@ function rig(f, front){
   };
   const [aE, aH] = limb(f.a, sA, FIG.arm, FIG.fore), [bE, bH] = limb(f.b, sB, FIG.arm, FIG.fore);
   const [aK, aF] = limb(f.k, hA, FIG.thigh, FIG.shin), [bK, bF] = limb(f.l, hB, FIG.thigh, FIG.shin);
-  return {N, P, H, sA, sB, hA, hB, aE, aH, bE, bH, aK, aF, bK, bF};
+  return {N, P, H, sA, sB, hA, hB, aE, aH, bE, bH, aK, aF, bK, bF, rope:f.rope};
 }
 const pt = q => `${r1f(q[0])} ${r1f(q[1])}`;
 const reduceMotion = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-function figureSVG(name, {animate = true, cls = "", frame = null} = {}){
+const stills = new Map();
+function figureSVG(name, opts = {}){
+  const still = opts.animate === false && opts.frame == null && !opts.cls;
+  if(still && stills.has(name)) return stills.get(name);
+  const svg = drawFigure(name, opts);
+  if(still) stills.set(name, svg);
+  return svg;
+}
+function drawFigure(name, {animate = true, cls = "", frame = null} = {}){
   const m = MOVES[name] || MOVES.Rest;
   const G = m.frames.map(f => rig(f, m.front));
   const moving = animate && frame == null && G.length > 1 && !reduceMotion();
@@ -1091,12 +1439,17 @@ function figureSVG(name, {animate = true, cls = "", frame = null} = {}){
     bell = `<g class="kb" fill="#e8873a" stroke="#e8873a" stroke-width="0" transform="translate(${tr})">${moving ? `<animateTransform attributeName="transform" type="translate" dur="${m.dur}s" repeatCount="indefinite" calcMode="spline" keyTimes="${kt}" keySplines="${ks}" values="${[...spots, spots[0]].join(";")}"/>` : ""}<path d="M-5.5 -4 C-7 -15 7 -15 5.5 -4" fill="none" stroke-width="3.2"/><circle r="8.5"/></g>`;
   }
   const arm = s => g => `M${pt(g["s" + s])}L${pt(g[s.toLowerCase() + "E"])}L${pt(g[s.toLowerCase() + "H"])}`;
-  const leg = (h, k, f) => g => `M${pt(g[h])}L${pt(g[k])}L${pt(g[f])}`;
+  // feet:true draws feet, so you can see the heels lift (toes stay on the floor)
+  const toe = F => { const dy = Math.max(0, FIG.floor - F[1]); return dy >= 9 ? [F[0], F[1] + 9] : [F[0] + Math.sqrt(81 - dy * dy), FIG.floor]; };
+  const leg = (h, k, f) => g => `M${pt(g[h])}L${pt(g[k])}L${pt(g[f])}${m.feet ? `L${pt(toe(g[f]))}` : ""}`;
   const ground = m.mat ? `<rect class="mat" x="24" y="147" width="152" height="6" rx="3"/>` : `<path class="floor" d="M36 150.5H164"/>`;
-  const wall = m.wall ? `<rect class="wall" x="${m.wall}" y="18" width="7" height="132" rx="2"/>` : "";
+  const wall = (m.wall ? `<rect class="wall" x="${m.wall}" y="18" width="7" height="132" rx="2"/>` : "")
+    + (m.box ? `<rect class="wall" x="${m.box[0]}" y="${m.box[1]}" width="${m.box[2]}" height="${m.box[3]}" rx="3"/>` : "")
+    + (m.bar ? `<path class="bar" d="M${m.bar[0]} ${m.bar[2]}H${m.bar[1]}"/>` : "");
+  const rope = m.rope ? path(g => `M${pt(g.aH)}Q100 ${g.rope} ${pt(g.bH)}`, 'class="rope" stroke-width="2.2"') : "";
   const far = m.front ? "" : ` class="far"`;
   return `<svg class="fig ${cls}" viewBox="0 -18 200 178" aria-hidden="true">${ground}${wall}
-    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${rope}
       <g${far} stroke-width="9">${path(arm("B"), "")}${path(leg("hB", "bK", "bF"), "")}</g>
       ${m.bell === "ab" && m.bz !== "front" ? bell : ""}
       ${path(g => `M${pt(g.P)}L${pt(g.N)}`, 'stroke-width="13"')}
@@ -1152,7 +1505,7 @@ function steps(p){
 const planMin = p => Math.round(sum(steps(p), s => s.secs)/60);
 const kcalFor = (met, min) => Math.round(met*3.5*S.profile.weight/200*min);
 const weekIdx = (d = new Date()) => (d.getDay()+6)%7;
-const planById = id => PLANS.find(p => p.id === id) || null;
+const planById = id => PLANS.find(p => p.id === id) || (typeof id === "string" && id.startsWith("move:") ? quickPlan(id.slice(5)) : null);
 const todaysPlan = () => planById(WEEK[weekIdx()][1]);
 
 /* ---------- nutrition ---------- */
@@ -1414,11 +1767,45 @@ function updateCounter(bump){
   $("#repList").innerHTML = rows.length ? rows.join("") : `<p class="empty">Nothing counted yet today. Pick an exercise and tap the circle.</p>`;
 }
 
+let woView = "plans", exGroup = "all", exQuery = "";
+const planIcon = p => p.icon ? I[p.icon] : p.id === "walk" ? I.walk : p.id === "kettlebell" ? I.kettlebell : p.level === "Hard" ? I.bolt : I.dumbbell;
+function libraryHTML(){
+  return `
+    <div class="card exlib">
+      <label class="search">${I.search}<input id="exSearch" type="search" placeholder="Search ${EXERCISES.length} exercises" autocomplete="off" aria-label="Search exercises" value="${esc(exQuery)}"></label>
+      <div class="chips" role="group" aria-label="Type of exercise">${[["all","All"], ...EX_GROUPS].map(([g, n]) => `<button type="button" class="chip" data-action="exGroup" data-g="${g}" aria-pressed="${exGroup === g}">${n}</button>`).join("")}</div>
+      ${EX_GROUPS.map(([g, label]) => { const list = EXERCISES.filter(e => e.group === g); return `
+      <section class="exsec" data-g="${g}">
+        <h3>${label} <span class="muted small num">${list.length}</span></h3>
+        <div class="movetiles">${list.map(e => `<button class="mtile" data-action="move" data-name="${esc(e.name)}" data-key="${squash(e.name)}" aria-label="How to do ${esc(e.name)}">${figureSVG(e.name, {animate:false})}<span>${e.name}</span>${e.gear && e.gear !== "bell" ? `<b>${GEAR_SHORT[e.gear]}</b>` : ""}</button>`).join("")}</div>
+      </section>`; }).join("")}
+      <p class="empty" id="exNone" hidden>No exercise matches that. Try another word.</p>
+    </div>`;
+}
+function filterExercises(){
+  const q = squash(exQuery); let shown = 0;
+  document.querySelectorAll(".exsec").forEach(sec => {
+    const inGroup = exGroup === "all" || sec.dataset.g === exGroup; let n = 0;
+    sec.querySelectorAll(".mtile").forEach(t => { const ok = inGroup && (!q || t.dataset.key.includes(q)); t.hidden = !ok; if(ok) n++; });
+    sec.hidden = !n; shown += n;
+  });
+  const none = $("#exNone"); if(none) none.hidden = shown > 0;
+  document.querySelectorAll('[data-action="exGroup"]').forEach(b => b.setAttribute("aria-pressed", b.dataset.g === exGroup));
+}
 function renderWorkouts(){
   const d = day(), ti = weekIdx();
   const monday = new Date(); monday.setHours(12,0,0,0); monday.setDate(monday.getDate() - ti);
+  const seg = `<div class="seg woseg" role="group" aria-label="Show">${[["plans","Workouts"],["moves","Exercises"]].map(([v, l]) => `<button type="button" data-action="woView" data-v="${v}" aria-pressed="${woView === v}">${l}</button>`).join("")}</div>`;
+  if(woView === "moves"){
+    $("#view-workouts").innerHTML = `
+    <div class="pagehead"><div><h2>Workouts</h2><p>${EXERCISES.length} exercises with pictures. Tap one to see how it's done.</p></div></div>
+    ${seg}${libraryHTML()}`;
+    filterExercises();
+    return;
+  }
   $("#view-workouts").innerHTML = `
     <div class="pagehead"><div><h2>Workouts</h2><p>Most need no equipment. Tap a day to start.</p></div></div>
+    ${seg}
     <div class="card">
       <div class="card-head"><h3>This week</h3><span class="muted small">${plural(sum(WEEK, (_, i) => { const dt = new Date(monday); dt.setDate(monday.getDate()+i); return ((peek(keyOf(dt))||{}).workouts||[]).length ? 1 : 0; }), "active day")}</span></div>
       <div class="week">${WEEK.map(([n,id],i)=>{
@@ -1430,7 +1817,7 @@ function renderWorkouts(){
     <div class="plangrid">${PLANS.map(p=>`
     <article class="card">
       <div class="plan-head">
-        <span class="picon lvl-${p.level}">${p.id==="walk"?I.walk:p.id==="kettlebell"?I.kettlebell:p.level==="Hard"?I.bolt:I.dumbbell}</span>
+        <span class="picon lvl-${p.level}">${planIcon(p)}</span>
         <div class="grow"><h3>${p.name}</h3><p class="small muted">${planMin(p)} min · about ${kcalFor(p.met,planMin(p))} kcal for you${p.gear?` · needs ${p.gear}`:""}</p></div>
         <span class="tag ${p.level}">${p.level}</span>
       </div>
@@ -1602,7 +1989,10 @@ function renderAll(){ renderHeader(); renderToday(); renderCounter(); renderWork
 let T = null, wakeLock = null;
 const DIAL_C = 2*Math.PI*90;
 // One-sided moves: the coach tells you to switch halfway through.
-const SWITCH_CUE = {"Halo":"Switch direction.", "Bent-over row":"Switch arms.", "Overhead press":"Switch arms.", "Suitcase march":"Switch hands.", "Side-lying leg raises":"Switch sides."};
+const SWITCH_CUE = {"Halo":"Switch direction.", "Bent-over row":"Switch arms.", "Overhead press":"Switch arms.", "Suitcase march":"Switch hands.", "Side-lying leg raises":"Switch sides.",
+  "Single-leg glute bridge":"Switch legs.", "Donkey kicks":"Switch legs.", "Step-ups":"Switch legs.", "Arm circles":"Switch direction.", "Side plank":"Switch sides.",
+  "Shoulder stretch":"Switch arms.", "Triceps stretch":"Switch arms.", "Hamstring stretch":"Switch legs.", "Quad stretch":"Switch legs.", "Hip flexor stretch":"Switch sides.",
+  "Calf stretch":"Switch legs.", "Leg swings":"Switch legs.", "Kettlebell floor press":"Switch arms.", "Kettlebell curl":"Switch arms."};
 // Keeps the screen awake during a workout, and all the time the app is open if "Keep the screen on" is set.
 // The phone drops the lock whenever the app is hidden, so it's asked for again when the app comes back.
 let wakeChain = Promise.resolve();
@@ -1754,6 +2144,7 @@ function renderTimer(){
   $("#tBar").style.width = (doneSecs/T.total*100).toFixed(2) + "%";
   setText("#tPhase", T.paused ? "Paused" : s.kind);
   setText("#tEx", s.name);
+  $("#tEx").classList.toggle("long", s.name.length > 16);
   setText("#tCue", CUES[s.name] || "");
   const art = s.rest && nx ? nx.name : s.name, artKey = art + (s.rest ? "|next" : "");
   if(T.art !== artKey){ T.art = artKey; $("#tArt").innerHTML = figureSVG(art) + (s.rest && nx ? "<small>Up next</small>" : ""); }
@@ -2188,11 +2579,24 @@ function closeSheet(){
 }
 
 function moveSheet(name){
+  const e = EX_BY_NAME[name], q = quickPlan(name);
   const used = PLANS.filter(p => [...p.warm, ...p.block, ...p.cool].some(([n]) => n === name)).map(p => p.name);
+  const go = q && `<button type="button" class="btn primary${e.reps ? "" : " block"}" data-action="start" data-id="${esc(q.id)}">${I.play}${q.rounds > 1 ? `${q.rounds} × ${durLabel(q.block[0][1])}` : `Start ${durLabel(q.block[0][1])}`}</button>`;
   openSheet({title:esc(name), kind:"move", body:`
     <div class="movefig">${figureSVG(name)}</div>
+    ${e ? `<div class="extags"><span class="tag">${EX_GROUP_NAME[e.group]}</span><span class="tag plain">${e.gear ? `Needs ${GEAR[e.gear]}` : "No equipment"}</span></div>` : ""}
     <p>${CUES[name] || ""}</p>
-    ${used.length ? `<p class="small muted">In ${listJoin(used)}.</p>` : ""}`});
+    ${used.length ? `<p class="small muted">In ${listJoin(used)}.</p>` : ""}
+    ${go ? (e.reps ? `<div class="grid2">${go}<button type="button" class="btn" data-action="countMove" data-name="${esc(name)}">${I.counter}Count reps</button></div>` : go) : ""}`});
+}
+// Count reps of an exercise on the counter (reuses a counter with the same name)
+function countMove(name){
+  const key = n => singular(squash(n.replace(/^bodyweight /i, "")));
+  let c = S.counters.find(x => key(x.name) === key(name));
+  if(!c){ c = {id:"c" + Date.now().toString(36), name, target:20, count:0, day:todayKey()}; S.counters.push(c); }
+  S.active = c.id; save(); closeSheet();
+  location.hash = "#counter"; renderCounter();
+  toast(`Counting ${c.name.toLowerCase()}. Tap the circle for each rep.`);
 }
 function counterSheet(edit){
   const c = edit ? activeCounter() : {name:"", target:20};
@@ -2327,7 +2731,7 @@ const HELP = [
   ["Water", ["Add a glass of water", "I drank 3 glasses", "Remove a glass of water"]],
   ["Food", ["I had 2 rotis and daal", "Kellogg's Special K with a cup of milk", "Add half a cup of rice", "Chicken shawarma 450 calories", "Remove the last food"]],
   ["Reps", ["Add 20 squats", "Switch to push-ups", "One more", "Set the target to 30", "Reset the counter"]],
-  ["Workouts", ["Start today's workout", "Start HIIT", "Start the kettlebell workout", "How do I do a burpee?", "During a workout: pause, resume, skip, finish", "I walked for 30 minutes"]],
+  ["Workouts", ["Start today's workout", "Start HIIT", "Start the kettlebell workout", "Start the stretch routine", "Start side plank", "How do I do a burpee?", "What is a dead bug?", "Show me the exercises", "During a workout: pause, resume, skip, finish", "I walked for 30 minutes"]],
   ["Weight", ["My weight is 78.5", "I weigh 172 pounds", "Set my goal weight to 65"]],
   ["Questions", ["How am I doing?", "How many calories are left?", "What's my streak?"]],
   ["Pro", ["What's for lunch?", "Log my lunch", "How much protein have I had?", "Show my grocery list"]],
@@ -2586,11 +2990,14 @@ function interpret(t, src){
   return null;
 }
 function howToCmd(t){
-  const m = t.match(/^(?:how (?:do (?:i|you)|to|should i) (?:do |perform )?|show me (?:how to do )?|teach me |demo )(?:an? |the )?(.+?)(?: properly| correctly| right)?$/);
+  const m = t.match(/^(?:how (?:do (?:i|you)|to|should i) (?:do |perform )?|show me (?:how to do )?|teach me |demo |what(?: is|s) (?=an? |the ))(?:an? |the )?(.+?)(?: properly| correctly| right| exercise)?$/);
   if(!m) return null;
   const want = singular(squash(m[1]));
-  const name = Object.keys(MOVES).find(n => singular(squash(n)) === want) || Object.keys(MOVES).find(n => { const k = singular(squash(n)); return want.length >= 4 && (k.includes(want) || want.includes(k)); });
-  if(!name || name === "Rest") return null;
+  const names = Object.keys(MOVES).filter(n => n !== "Rest");
+  const name = names.find(n => singular(squash(n)) === want)
+    || names.find(n => { const k = singular(squash(n)); return want.length >= 4 && (k.includes(want) || want.includes(k)); })
+    || names.find(n => n.toLowerCase().split(/[^a-z]+/).some(w => w.length >= 3 && singular(w) === want));   // "dips" → Chair dips
+  if(!name) return null;
   return {msg:`Here's how to do ${name.toLowerCase()}.`, next:() => moveSheet(name), quiet:true};
 }
 function timerCmd(t){
@@ -2650,6 +3057,11 @@ function navCmd(t){
     : /\b(food|meals?|diet|nutrition|calories|food log)\b/.test(x) ? "food"
     : /\b(progress|weight|stats|chart|history|graph)\b/.test(x) ? "progress" : null;
   if(!tab) return null;
+  if(tab === "workouts"){
+    const v = /\b(exercises?|exercise library|library|moves)\b/.test(x) ? "moves" : /\b(workouts?|plans?)\b/.test(x) ? "plans" : woView;
+    if(v !== woView){ woView = v; renderWorkouts(); }
+    if(v === "moves") return {msg:"Here are all the exercises.", tab, go:true, quiet:true};
+  }
   return {msg:`Opened ${TAB_NAMES[tab]}.`, tab, go:true, quiet:true};
 }
 function parseMinutes(t){
@@ -2719,20 +3131,43 @@ function waterCmd(t){
   return {msg:`${head} ${d.water} of ${CONFIG.waterGoal} today.${!remove && d.water >= CONFIG.waterGoal ? " Goal reached!" : ""}${extra}`, tab:"today"};
 }
 function matchPlan(t){
-  if(/\b(kettlebell|kettlebells|kettle bell|kettle bells)\b/.test(t)) return planById("kettlebell");
-  if(/\b(hiit|hit|intense|hard|high intensity|cardio)\b/.test(t)) return planById("hiit");
-  if(/\b(lower body|legs?|glutes?|core|abs|belly)\b/.test(t)) return planById("lower");
+  if(/\b(kettlebell|kettlebells|kettle bell|kettle bells)\b/.test(t)) return planById(/\b(full body|2|two|second|harder|advanced|next)\b/.test(t) ? "bell2" : "kettlebell");
+  if(/\b(stretch|stretches|stretching|mobility|flexibility)\b/.test(t)) return planById("stretch");
+  if(/\b(no jump|no jumping|without jumping|quiet|silent|apartment)\b/.test(t)) return planById("quiet");
+  if(/\b(calisthenics?|pull ?ups? workout)\b/.test(t)) return planById("cali");
+  if(/\b(upper body|arms?|chest|shoulders?|back workout)\b/.test(t)) return planById("upper");
+  if(/\b(core|abs|abdominals?|belly|tummy|stomach|six pack)\b/.test(t)) return planById("core");
+  if(/\b(glutes?|bum|butt|booty|thighs?)\b/.test(t)) return planById("glutes");
+  if(/\bcardio\b/.test(t)) return planById("cardio");
+  if(/\b(hiit|hit|intense|hard|high intensity)\b/.test(t)) return planById("hiit");
+  if(/\b(lower body|legs?)\b/.test(t)) return planById("lower");
   if(/\b(beginner|beginners|easy|fat burn|gentle|low impact)\b/.test(t)) return planById("beginner");
   if(/\b(walk|walking|brisk walk)\b/.test(t)) return planById("walk");
   if(/\b(workout|work out|exercise|exercises|training|session|routine)\b/.test(t)) return todaysPlan() || planById("walk");
   return null;
 }
+// The exercise a phrase names, if any (longest name wins: "side plank" over "plank").
+// Walks are left to the walking workout, and phrases with numbers are left to the rep counter.
+function matchMove(t){
+  if(/\d/.test(t)) return null;
+  const q = squash(t); let best = null, bk = "";
+  for(const e of EXERCISES){
+    if(/walk$/.test(e.name)) continue;
+    const k = singular(squash(e.name));
+    if(k.length >= 4 && q.includes(k) && k.length > bk.length){ best = e.name; bk = k; }
+  }
+  return best;
+}
 function startCmd(t, src){
   if(!/\b(start|begin|do|launch|play|go for|time for|ready for)\b/.test(t)) return null;
-  const p = matchPlan(t); if(!p) return null;
+  // "start burpees" starts a quick set; "do burpees" is left to the rep counter, as before
+  const mv = matchMove(t);
+  if(mv && !/\b(start|begin|launch|time for)\b/.test(t)) return null;
+  const p = mv ? quickPlan(mv) : matchPlan(t); if(!p) return null;
   if(T) return info("A workout is already running.");
   startWorkout(p.id, {armed: src !== "siri"});
-  return {msg:`Starting ${p.name}.`, quiet:true};
+  const len = p.rounds > 1 ? `${p.rounds} rounds of ${durLabel(p.block[0][1])}` : durLabel(p.block[0][1]);
+  return {msg: mv ? `Starting ${mv.toLowerCase()}, ${len}.` : `Starting ${p.name}.`, quiet:true};
 }
 function activityCmd(t){
   const d = day(), min = parseMinutes(t);
@@ -2765,7 +3200,7 @@ function findCounter(t){
   for(const c of S.counters){ const st = singular(squash(c.name)); if(st.length >= 3 && tq.includes(st) && (!best || st.length > best.st.length)) best = {c, st}; }
   return best && best.c;
 }
-const EXERCISE_WORDS = /\b(burpees?|planks?|sit ?ups?|situps?|crunch(es)?|push ?ups?|pushups?|press ?ups?|pull ?ups?|pullups?|chin ?ups?|squats?|lunges?|jumping jacks?|star jumps?|mountain climbers?|dips|deadlifts?|curls|bridges|step ?ups?|high knees|leg raises|russian twists|calf raises|kettlebell swings|jump squats|tuck jumps|flutter kicks|tasbeeh|tasbih|dhikr|zikr)\b/;
+const EXERCISE_WORDS = /\b(sumo squats?|goblet squats?|side lunges?|reverse lunges?|knee push ?ups?|incline push ?ups?|chair dips|bicycle crunch(es)?|reverse crunch(es)?|dead bugs?|bird dogs?|donkey kicks?|shoulder taps?|good mornings?|thrusters?|high pulls?|skaters?|inchworms?|supermans?|burpees?|planks?|sit ?ups?|situps?|crunch(es)?|push ?ups?|pushups?|press ?ups?|pull ?ups?|pullups?|chin ?ups?|squats?|lunges?|jumping jacks?|star jumps?|mountain climbers?|dips|deadlifts?|curls|bridges|step ?ups?|high knees|leg raises|russian twists|calf raises|kettlebell swings|jump squats|tuck jumps|flutter kicks|tasbeeh|tasbih|dhikr|zikr)\b/;
 function newCounterName(w){
   w = w.trim();
   const name = /s$/.test(w) || /^(tasbeeh|tasbih|dhikr|zikr)$/.test(w) ? w : /(ch|sh|x)$/.test(w) ? w + "es" : w + "s";
@@ -3005,6 +3440,9 @@ document.addEventListener("click", e => {
     case "pick": S.active = el.dataset.id; save(); renderCounter(); if(hands && hands.mode === "counter") hands.lastNum = activeCounter().count; break;
     case "addCounter": counterSheet(false); break;
     case "move": moveSheet(el.dataset.name); break;
+    case "countMove": countMove(el.dataset.name); break;
+    case "woView": woView = el.dataset.v; renderWorkouts(); window.scrollTo({top:0}); break;
+    case "exGroup": exGroup = el.dataset.g; filterExercises(); break;
     case "editCounter": counterSheet(true); break;
     case "presetTarget": $("#cTarget").value = el.dataset.v; el.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", b===el)); break;
     case "delCounter": { const gone = activeCounter(); S.counters = S.counters.filter(c=>c.id!==gone.id); S.active = S.counters[0].id; save(); closeSheet(); renderCounter(); toast(`Deleted ${gone.name}`); break; }
@@ -3014,7 +3452,7 @@ document.addEventListener("click", e => {
     case "waterMinus": setWater(day().water - 1); renderToday(); renderHeader(); break;
     case "gotoFood": location.hash = "#food"; setTimeout(() => { const q = $("#quickAdd"); if(q) q.scrollIntoView({behavior:"smooth", block:"start"}); }, 60); break;
     case "gotoWeight": location.hash = "#progress"; setTimeout(() => { const w = $("#wIn"); if(w){ w.focus({preventScroll:true}); w.scrollIntoView({behavior:"smooth", block:"center"}); } }, 60); break;
-    case "start": startWorkout(el.dataset.id); break;
+    case "start": if(sheetKind) closeSheet(); startWorkout(el.dataset.id); break;
     case "tBegin": ensureAudio(); unlockSpeech(); beginTimer(); break;
     case "tPause": togglePause(); break;
     case "tSkip": skipStep(); break;
@@ -3102,7 +3540,10 @@ document.addEventListener("change", e => {
   if(s === "keepAwake"){ syncWakeLock(); toast(S.settings.keepAwake ? "The screen will stay on while Lean Daily is open." : "The screen can turn off again as usual."); }
   if(T) renderTimer();
 });
-document.addEventListener("input", e => { if(e.target.id === "foodSearch") filterFoods(e.target.value); });
+document.addEventListener("input", e => {
+  if(e.target.id === "foodSearch") filterFoods(e.target.value);
+  if(e.target.id === "exSearch"){ exQuery = e.target.value; filterExercises(); }
+});
 $("#overlay").addEventListener("click", e => { if(e.target.id === "overlay") closeSheet(); });
 $("#sheet").addEventListener("pointerdown", () => clearTimeout(autoCloseT));
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("#overlay").hidden) closeSheet(); });
