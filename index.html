@@ -480,6 +480,68 @@ textarea{min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:12p
   .tabbar a{font-size:9.5px}.micfab{width:54px;height:54px}.qa{font-size:11.5px}
   .rings{width:104px;height:104px}.li .val{font-size:21px}
 }
+
+/* ---------- iPad, desktop and landscape ---------- */
+.cols,.col{display:flex;flex-direction:column;gap:14px}
+.plangrid{display:flex;flex-direction:column;gap:14px}
+.tfoot{display:flex;flex-direction:column;gap:6px}
+/* Wide or sideways screens: the tab bar becomes a rail on the left, sheets open in the middle */
+@media (min-width:768px), (orientation:landscape) and (min-width:600px) and (max-height:520px){
+  :root{--rail:96px}
+  .app{max-width:none;margin:0 0 0 calc(var(--rail) + env(safe-area-inset-left));padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+  header.top{padding-left:24px;padding-right:max(16px,env(safe-area-inset-right))}
+  main{max-width:760px;margin:0 auto;padding:8px max(24px,env(safe-area-inset-right)) 0 24px}
+  .dock{top:0;bottom:0;left:0;right:auto;width:calc(var(--rail) + env(safe-area-inset-left));max-width:none;margin:0;flex-direction:column;justify-content:space-between;align-items:center;gap:14px;padding:calc(14px + env(safe-area-inset-top)) 10px calc(16px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+  .tabbar{flex:0 0 auto;width:100%;grid-template-columns:1fr;gap:4px;padding:8px 6px;border-radius:26px}
+  .tabbar a{padding:10px 0 8px;font-size:11.5px;border-radius:18px}
+  .tabbar a svg{width:24px;height:24px}
+  .toast{left:calc(50% + var(--rail)/2);bottom:calc(24px + env(safe-area-inset-bottom))}
+  .update{left:calc(50% + var(--rail)/2)}
+  .overlay{align-items:center;padding:24px}
+  .sheet{border-radius:26px;max-height:88vh;max-height:88dvh;padding-bottom:22px}
+  .sheet .grabber{display:none}
+}
+/* Short screens on their side (phones): a slimmer rail */
+@media (orientation:landscape) and (max-height:520px){
+  :root{--rail:76px}
+  .tabbar a span{display:none}
+  .tabbar a{padding:9px 0}
+  .tabbar{gap:2px;padding:6px}
+  .micfab{width:52px;height:52px}
+  .dock{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  header.top{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px}
+}
+/* Big screens (iPad landscape, desktop): two columns */
+@media (min-width:1100px){
+  main{max-width:1180px}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+  .plangrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+  .cols .chips{margin:0;padding:2px 0 4px}
+  .tapbtn{width:min(34vw,380px)}
+}
+/* Workout timer on its side: words and buttons on the left, the big clock on the right */
+@media (orientation:landscape) and (min-width:600px){
+  .timer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto auto;grid-template-areas:"top top" "bar bar" "main dial" "foot dial" "ctl dial";column-gap:clamp(20px,4vw,56px);row-gap:12px;padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+  .ttop{grid-area:top;max-width:none}
+  .tbar{grid-area:bar;max-width:none}
+  .tmain{grid-area:main;align-self:center;max-width:none;margin:0}
+  .dial{grid-area:dial;min-height:0}
+  .dial svg{width:min(44vw,64vh,520px);height:min(44vw,64vh,520px)}
+  .clock{font-size:min(15vw,22vh,180px)}
+  .tfoot{grid-area:foot}
+  .tfoot .next,.tfoot .hfline{text-align:left}
+  .tcontrols{grid-area:ctl;margin:0;max-width:460px}
+  .ex{font-size:clamp(34px,5vw,64px)}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .timer{row-gap:6px;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  .ex{font-size:30px}
+  .cue{font-size:13px}
+  .play{width:62px;height:62px}
+  .play svg{width:26px;height:26px}
+  .tbtn{min-height:46px}
+  .tic{width:38px;height:38px}
+}
 </style>
 </head>
 <body>
@@ -584,6 +646,8 @@ const I = {
 
 /* ---------- state ---------- */
 const STORE_KEY = "leanDaily.v1";
+// Tablets (like an iPad on a stand) keep the screen on by default; phones don't, to save battery.
+const BIG_TOUCH = (navigator.maxTouchPoints || 0) > 0 && Math.min(screen.width, screen.height) >= 700;
 const DEFAULT_STATE = () => ({
   profile:{sex:"female",age:30,height:165,weight:80,goalWeight:68,activity:1.375,pace:0.5},
   counters:[
@@ -594,7 +658,7 @@ const DEFAULT_STATE = () => ({
     {id:"lunges",name:"Lunges",target:20,count:0}
   ],
   active:"squats",
-  settings:{vibrate:true,sound:true,theme:"system",voiceReplies:true,coach:true,hintDismissed:false,diet:"all"},
+  settings:{vibrate:true,sound:true,theme:"system",voiceReplies:true,coach:true,hintDismissed:false,diet:"all",keepAwake:BIG_TOUCH},
   days:{},
   weights:[],
   myFoods:[],
@@ -1010,6 +1074,7 @@ function renderToday(){
   const tip = TIPS[Math.floor(Date.now()/864e5) % TIPS.length];
   const tp = todaysPlan(), done = d.workouts.length > 0;
   $("#view-today").innerHTML = `
+    <div class="cols"><div class="col">
     <section class="hero" aria-label="Today at a glance">
       <div>
         <p class="greet">${greeting()}</p>
@@ -1034,18 +1099,6 @@ function renderToday(){
       <button class="qa" data-action="gotoWeight"><span class="ic ic-weight">${I.scale}</span>Weight</button>
     </div>
     ${proReminder()}
-    ${nextMealCard()}
-
-    ${S.settings.hintDismissed ? "" : `
-    <div class="card hintcard">
-      <div class="hint-row">
-        <span class="hint-ic">${I.mic}</span>
-        <div class="grow"><h3>Just say it</h3><p class="small muted">Tap the mic and say “I had 2 rotis and daal” or “start today's workout”. Works with Siri too.</p></div>
-        <button class="iconbtn sm" data-action="hideHint" aria-label="Hide this tip">${I.x}</button>
-      </div>
-      <div class="row"><button class="btn soft sm" data-action="voice">${I.mic}Try it</button><button class="btn ghost sm" data-action="siriGuide">Set up Siri</button></div>
-    </div>`}
-
     <div class="card">
       <div class="card-head"><h3>Water</h3>
         <div class="stepper">
@@ -1057,6 +1110,19 @@ function renderToday(){
       <div class="glasses">${Array.from({length:CONFIG.waterGoal},(_,i)=>`<button class="glass ${i<d.water?"full":""}" data-action="water" data-n="${i+1}" aria-label="${i+1} glass${i?"es":""}"></button>`).join("")}</div>
       <p class="small muted">${d.water > CONFIG.waterGoal ? `Goal done, plus ${plural(d.water - CONFIG.waterGoal, "extra glass", "extra glasses")}.` : "Tap a glass to fill up to it. Tap the last full one to undo."}</p>
     </div>
+
+    </div><div class="col">
+    ${nextMealCard()}
+
+    ${S.settings.hintDismissed ? "" : `
+    <div class="card hintcard">
+      <div class="hint-row">
+        <span class="hint-ic">${I.mic}</span>
+        <div class="grow"><h3>Just say it</h3><p class="small muted">Tap the mic and say “I had 2 rotis and daal” or “start today's workout”. Works with Siri too.</p></div>
+        <button class="iconbtn sm" data-action="hideHint" aria-label="Hide this tip">${I.x}</button>
+      </div>
+      <div class="row"><button class="btn soft sm" data-action="voice">${I.mic}Try it</button><button class="btn ghost sm" data-action="siriGuide">Set up Siri</button></div>
+    </div>`}
 
     <div class="card">
       ${tp ? `
@@ -1081,7 +1147,8 @@ function renderToday(){
       <div class="grid2">${waLink(CONFIG.whatsappChannel,"Channel")}${waLink(CONFIG.whatsappGroup,"Group")}</div>
     </div>
 
-    <div class="card tip"><span class="ic">${I.bulb}</span><div class="grow"><span class="eyebrow">Tip of the day</span><p style="margin-top:4px">${tip}</p></div></div>`;
+    <div class="card tip"><span class="ic">${I.bulb}</span><div class="grow"><span class="eyebrow">Tip of the day</span><p style="margin-top:4px">${tip}</p></div></div>
+    </div></div>`;
 }
 
 const RING_C = 2*Math.PI*46;
@@ -1089,6 +1156,7 @@ function renderCounter(){
   const c = activeCounter();
   $("#view-counter").innerHTML = `
     <div class="pagehead"><div><h2>Rep counter</h2><p>Tap the circle for every rep.</p></div></div>
+    <div class="cols"><div class="col">
     <div class="chips" role="group" aria-label="Choose exercise">
       ${S.counters.map(x=>`<button class="chip" data-action="pick" data-id="${esc(x.id)}" aria-pressed="${x.id===c.id}">${esc(x.name)}</button>`).join("")}
       <button class="chip add" data-action="addCounter">+ Add</button>
@@ -1114,6 +1182,7 @@ function renderCounter(){
       <span class="hf-txt"><b>Count out loud</b><small>Hands-free. Say each number, or “rep”.</small></span>
       <span class="hf-state" id="hfCounterState">Off</span>
     </button>
+    </div><div class="col">
     <div class="card">
       <div class="card-head"><h3>Today</h3><span class="muted small num" id="todayReps"></span></div>
       <div class="list" id="repList"></div>
@@ -1122,7 +1191,8 @@ function renderCounter(){
       <div class="toggle"><label for="optVibrate">Vibrate on each tap</label><input type="checkbox" class="switch" id="optVibrate" data-setting="vibrate" ${S.settings.vibrate?"checked":""}></div>
       <div class="toggle"><label for="optSound">Click sound</label><input type="checkbox" class="switch" id="optSound" data-setting="sound" ${S.settings.sound?"checked":""}></div>
       <p class="small muted">When you hit your target the phone gives a long buzz. The next tap starts a new set.</p>
-    </div>`;
+    </div>
+    </div></div>`;
   updateCounter();
   updateHandsUI();
 }
@@ -1148,7 +1218,7 @@ function renderWorkouts(){
   const d = day(), ti = weekIdx();
   const monday = new Date(); monday.setHours(12,0,0,0); monday.setDate(monday.getDate() - ti);
   $("#view-workouts").innerHTML = `
-    <div class="pagehead"><div><h2>Workouts</h2><p>No equipment needed. Tap a day to start.</p></div></div>
+    <div class="pagehead"><div><h2>Workouts</h2><p>Most need no equipment. Tap a day to start.</p></div></div>
     <div class="card">
       <div class="card-head"><h3>This week</h3><span class="muted small">${plural(sum(WEEK, (_, i) => { const dt = new Date(monday); dt.setDate(monday.getDate()+i); return ((peek(keyOf(dt))||{}).workouts||[]).length ? 1 : 0; }), "active day")}</span></div>
       <div class="week">${WEEK.map(([n,id],i)=>{
@@ -1157,7 +1227,7 @@ function renderWorkouts(){
         return `<button class="wday ${i===ti?"today":""}" ${p?`data-action="start" data-id="${p.id}"`:"disabled"} aria-label="${n}: ${p?p.name:"Rest"}${ok?", done":""}">${ok?`<span class="ok">${I.check}</span>`:""}<b>${n}</b><span>${p?p.short:"Rest"}</span></button>`;
       }).join("")}</div>
     </div>
-    ${PLANS.map(p=>`
+    <div class="plangrid">${PLANS.map(p=>`
     <article class="card">
       <div class="plan-head">
         <span class="picon lvl-${p.level}">${p.id==="walk"?I.walk:p.id==="kettlebell"?I.kettlebell:p.level==="Hard"?I.bolt:I.dumbbell}</span>
@@ -1167,7 +1237,7 @@ function renderWorkouts(){
       <p class="small">${p.desc}${p.rounds>1?` ${p.rounds} rounds, ${p.rest}s rest between moves.`:""}</p>
       <div class="movechips">${p.block.map(([n,s])=>`<span class="mchip">${n} <b class="num">${durLabel(s)}</b></span>`).join("")}</div>
       <button class="btn primary block" data-action="start" data-id="${p.id}">${I.play}Start ${p.name}</button>
-    </article>`).join("")}
+    </article>`).join("")}</div>
     <div class="card">
       <div class="card-head"><h3>Logged today</h3><button class="btn ghost sm" data-action="addWorkout">+ Other activity</button></div>
       <div class="list">${d.workouts.length ? d.workouts.map((w,i)=>`<div class="item"><span class="meta"><span>${esc(w.name)}</span>${w.t?`<span class="small muted">${timeOf(w.t)}</span>`:""}</span><span class="row" style="flex-wrap:nowrap"><span class="num muted small">${w.min} min · ${w.kcal} kcal</span><button class="x" data-action="delWorkout" data-i="${i}" aria-label="Remove ${esc(w.name)}">${I.x}</button></span></div>`).join("") : `<p class="empty">No workouts logged yet today. Or say “I walked for 20 minutes”.</p>`}</div>
@@ -1180,6 +1250,7 @@ function renderFood(){
   const q = ($("#foodSearch") || {}).value || "";
   $("#view-food").innerHTML = `
     <div class="pagehead"><div><h2>Food</h2><p>Stay inside your target, most days.</p></div><button class="btn soft sm" data-action="editProfile">Your details</button></div>
+    <div class="cols"><div class="col">
     <div class="card">
       <div class="tgt"><span class="eyebrow" style="width:100%">Daily target</span><b class="num">${fmt(t.target)}</b><span class="unit">kcal</span></div>
       <p class="small muted">To lose about ${p.pace} kg a week. You burn about ${fmt(t.tdee)} kcal a day.</p>
@@ -1202,6 +1273,7 @@ function renderFood(){
 
     ${isPro() ? macrosCard(d, t) : proTeaser()}
 
+    </div><div class="col">
     <div class="card" id="quickAdd">
       <div class="card-head"><h3>Quick add</h3><button class="btn ghost sm" data-action="addFood">+ Custom food</button></div>
       <label class="search">${I.search}<input id="foodSearch" type="search" placeholder="Search foods" autocomplete="off" aria-label="Search foods" value="${esc(q)}"></label>
@@ -1227,7 +1299,8 @@ function renderFood(){
         <li>Eat slowly and stop when you feel about 80% full.</li>
         <li>Plan treats instead of avoiding them, and log them honestly.</li>
       </ol>
-    </div>`;
+    </div>
+    </div></div>`;
   filterFoods(q);
 }
 let foodsOpen = false;
@@ -1286,6 +1359,7 @@ function renderProgress(){
   const avgK = logged.length ? Math.round(sum(logged, d => sum(d.food, f => f.kcal)) / logged.length) : 0;
   $("#view-progress").innerHTML = `
     <div class="pagehead"><div><h2>Progress</h2><p>Watch the weekly trend, not single days.</p></div></div>
+    <div class="cols"><div class="col">
     <div class="card">
       <div class="card-head"><h3>Weight</h3><span class="muted small">BMI ${b.toFixed(1)} · ${bmiLabel(b)}</span></div>
       <div class="grid3">
@@ -1301,6 +1375,7 @@ function renderProgress(){
       </form>
     </div>
 
+    </div><div class="col">
     <div class="card">
       <div class="card-head"><h3>Last 7 days</h3><span class="muted small">active minutes</span></div>
       ${weekBars()}
@@ -1317,7 +1392,8 @@ function renderProgress(){
       <p class="small muted"><b>iPhone:</b> open this page in Safari, tap Share, then Add to Home Screen.<br><b>Android:</b> open in Chrome, tap the ⋮ menu, then Add to Home screen or Install app.</p>
       <p class="small muted">Icon blank or a screenshot? Your phone saved it before the app had an icon. Tap Settings › Copy backup, remove the old icon, add it again from Safari, then Restore backup.</p>
       <button class="btn soft" data-action="siriGuide">${I.sparkle}Siri &amp; voice commands</button>
-    </div>`;
+    </div>
+    </div></div>`;
 }
 
 function renderAll(){ renderHeader(); renderToday(); renderCounter(); renderWorkouts(); renderFood(); renderProgress(); }
@@ -1327,11 +1403,20 @@ let T = null, wakeLock = null;
 const DIAL_C = 2*Math.PI*90;
 // One-sided moves: the coach tells you to switch halfway through.
 const SWITCH_CUE = {"Halo":"Switch direction.", "Bent-over row":"Switch arms.", "Overhead press":"Switch arms.", "Suitcase march":"Switch hands.", "Side-lying leg raises":"Switch sides."};
-async function keepAwake(on){
-  try{
-    if(on && "wakeLock" in navigator && !wakeLock){ wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); }
-    else if(!on && wakeLock){ const w = wakeLock; wakeLock = null; await w.release(); }
-  }catch(e){ wakeLock = null; }
+// Keeps the screen awake during a workout, and all the time the app is open if "Keep the screen on" is set.
+// The phone drops the lock whenever the app is hidden, so it's asked for again when the app comes back.
+let wakeChain = Promise.resolve();
+const wantAwake = () => (!!T || !!S.settings.keepAwake) && document.visibilityState === "visible";
+function syncWakeLock(){
+  wakeChain = wakeChain.then(async () => {
+    try{
+      if(wantAwake() && !wakeLock && "wakeLock" in navigator){
+        const w = await navigator.wakeLock.request("screen");
+        wakeLock = w; w.addEventListener("release", () => { if(wakeLock === w) wakeLock = null; });
+      } else if(!wantAwake() && wakeLock){ const w = wakeLock; wakeLock = null; await w.release(); }
+    }catch(e){ wakeLock = null; }
+  });
+  return wakeChain;
 }
 function buildTimer(){
   $("#timer").innerHTML = `
@@ -1350,8 +1435,8 @@ function buildTimer(){
       <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="dial-bg" cx="100" cy="100" r="90"/><circle class="dial-fg" id="tRing" cx="100" cy="100" r="90" stroke-dasharray="${DIAL_C.toFixed(2)}"/></svg>
       <div class="clock num" id="tClock"></div>
     </div>
-    <p class="next" id="tNext"></p>
-    <p class="hfline" id="tHf" hidden>Listening: say “pause”, “resume”, “skip” or “finish”.</p>
+    <div class="tfoot"><p class="next" id="tNext"></p>
+    <p class="hfline" id="tHf" hidden>Listening: say “pause”, “resume”, “skip” or “finish”.</p></div>
     <div class="tcontrols">
       <button class="tbtn" data-action="tEnd">End</button>
       <button class="play" data-action="tPause" id="tPlay" aria-label="Pause">${I.pause}</button>
@@ -1384,7 +1469,7 @@ function beginTimer(){
   T.waiting = false; T.paused = false;
   T.endsAt = now + T.left*1000; T.lastTick = now;
   clearInterval(T.iv); T.iv = setInterval(tick, 250);
-  keepAwake(true);
+  syncWakeLock();
   beep(880,.2); coachStep(true);
   renderTimer();
 }
@@ -1444,7 +1529,7 @@ function finishWorkout(){
   const completed = T.i >= T.steps.length, plan = T.plan, elapsed = T.elapsed;
   T = null;
   $("#timer").hidden = true; $("#timer").innerHTML = ""; document.body.classList.remove("lock");
-  keepAwake(false);
+  syncWakeLock();
   if(hands && hands.mode === "timer") stopHandsFree();
   if(elapsed >= 60){
     const min = Math.max(1, Math.round(elapsed/60)), kcal = kcalFor(plan.met, min);
@@ -1974,6 +2059,9 @@ function settingsSheet(){
       <div class="toggle"><label for="optReplies">Speak replies out loud<small>After you give a voice command</small></label><input type="checkbox" class="switch" id="optReplies" data-setting="voiceReplies" ${st.voiceReplies?"checked":""}></div>
       <div class="toggle"><label for="optCoach">Workout voice coach<small>Announces each exercise and rest</small></label><input type="checkbox" class="switch" id="optCoach" data-setting="coach" ${st.coach?"checked":""}></div>
       <button type="button" class="btn block" data-action="siriGuide">${I.sparkle}Siri &amp; voice commands</button>
+    </div>
+    <div class="setgroup"><span class="eyebrow">Screen</span>
+      <div class="toggle"><label for="optAwake">Keep the screen on<small>${"wakeLock" in navigator ? "While Lean Daily is open. Handy with an iPad on a stand; uses more battery." : "This browser can't do this. Update your iPad, or set Auto-Lock to Never in its Settings."}</small></label><input type="checkbox" class="switch" id="optAwake" data-setting="keepAwake" ${st.keepAwake?"checked":""}></div>
     </div>
     <div class="setgroup"><span class="eyebrow">Counter</span>
       <div class="toggle"><label for="optVibrate2">Vibrate on each tap</label><input type="checkbox" class="switch" id="optVibrate2" data-setting="vibrate" ${st.vibrate?"checked":""}></div>
@@ -2789,6 +2877,7 @@ document.addEventListener("change", e => {
   $$(`[data-setting="${s}"]`).forEach(x => { x.checked = S.settings[s]; });
   if(s === "sound" && S.settings.sound) ensureAudio();
   if((s === "voiceReplies" || s === "coach") && S.settings[s]) unlockSpeech();
+  if(s === "keepAwake"){ syncWakeLock(); toast(S.settings.keepAwake ? "The screen will stay on while Lean Daily is open." : "The screen can turn off again as usual."); }
   if(T) renderTimer();
 });
 document.addEventListener("input", e => { if(e.target.id === "foodSearch") filterFoods(e.target.value); });
@@ -2830,8 +2919,8 @@ let shownDay = null;
 function checkDay(){ const k = todayKey(); if(k !== shownDay){ shownDay = k; S.counters.forEach(syncCounterDay); renderAll(); } }
 setInterval(checkDay, 60000);
 document.addEventListener("visibilitychange", () => {
-  if(document.visibilityState === "visible"){ checkDay(); if(T && !T.waiting) keepAwake(true); }
-  else { stopRec(); stopHandsFree(); }
+  if(document.visibilityState === "visible"){ checkDay(); syncWakeLock(); }
+  else { stopRec(); stopHandsFree(); syncWakeLock(); }
 });
 
 // Siri / Shortcuts / links: ?cmd=add+a+glass+of+water runs a command when the app opens.
@@ -2901,6 +2990,9 @@ window.addEventListener("online", () => checkForUpdate());
 window.addEventListener("pageshow", e => { if(e.persisted) checkForUpdate(true); });
 
 load(); applyTheme(); shownDay = todayKey(); renderAll(); route(); loadPro().finally(handleLaunch);
+syncWakeLock();
+// Some browsers only grant the screen lock after a tap.
+document.addEventListener("pointerdown", () => { if(wantAwake() && !wakeLock) syncWakeLock(); }, {passive:true});
 window.leanDaily = {run: text => { const r = runCommand(text, "typed"); presentResult(r, "typed"); return r; }};
 </script>
 </body>

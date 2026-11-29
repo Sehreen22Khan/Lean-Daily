@@ -22,6 +22,12 @@ On the counter, turn on **Count out loud** and count your reps out loud. In a wo
 
 If a browser can't do speech, the mic sheet has a text box. The phone keyboard's own dictation mic works there too.
 
+## iPad and landscape
+
+On an iPad, or a phone turned sideways, the tabs move to a rail on the left. On wide screens like an iPad in landscape the app uses two columns. During a workout the clock sits beside the exercise.
+
+**Keep the screen on** (Settings › Screen) stops the screen dimming while Lean Daily is open, which is handy with an iPad on a stand. It's on by default for tablets and off for phones, to save battery. During a workout the screen always stays on.
+
 ## Siri (iPhone)
 
 Any link with `?cmd=` runs that command when it opens, for example
