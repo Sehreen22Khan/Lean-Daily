@@ -3024,7 +3024,8 @@ function startHandsFree(mode){
   handsLoop(true);
   hands.dog = setInterval(handsWatch, 2000);
   updateHandsUI();
-  toast(mode === "counter" ? "Listening. Count out loud, or say “rep”. Say “stop” when done." : "Listening. Say “pause”, “resume”, “skip” or “finish”.", {ms:3500});
+  // in a workout the line under the clock already says what to say
+  if(mode === "counter") toast("Listening. Count out loud, or say “rep”. Say “stop” when done.", {ms:3500});
 }
 function handsDrop(){   // let go of the current listening session
   if(!hands || !hands.rec) return;
