@@ -481,6 +481,42 @@ textarea{min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:12p
   .rings{width:104px;height:104px}.li .val{font-size:21px}
 }
 
+/* exercise illustrations */
+.fig{display:block;width:100%;height:auto;color:var(--brand);overflow:visible}
+.fig .far{opacity:.38}
+.fig .floor{stroke:currentColor;stroke-width:2.5;opacity:.18}
+.fig .mat{fill:currentColor;opacity:.12}
+.fig .wall{fill:currentColor;opacity:.22}
+.movetiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.mtile{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px 9px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:12.5px;font-weight:600;line-height:1.25;text-align:center;transition:transform .08s,border-color .15s}
+.mtile:hover{border-color:var(--brand)}
+.mtile:active{transform:scale(.97)}
+.mtile .fig{max-width:96px}
+.mtile b{color:var(--muted);font-weight:600;font-size:12px}
+.figstrip{display:flex;gap:6px}
+.figbtn{flex:1 1 0;min-width:0;max-width:84px;padding:2px;border:0;border-radius:12px;background:var(--bg);transition:transform .08s}
+.figbtn:active{transform:scale(.95)}
+.movefig{background:var(--bg);border-radius:20px;padding:10px 20px}
+.movefig .fig{max-width:300px;margin:0 auto}
+.tmain{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"text art" "cue cue";align-items:center;column-gap:12px;row-gap:4px}
+.ttext{grid-area:text;display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
+.tmain .cue{grid-area:cue}
+.tart{grid-area:art;position:relative;width:clamp(108px,min(34vw,17vh),210px)}
+@media (orientation:portrait) and (max-height:600px){
+  .tart{width:92px}
+  .dial svg{width:min(68vw,300px,30vh);height:min(68vw,300px,30vh)}
+  .clock{font-size:min(22vw,108px,10vh)}
+}
+/* The ring is never bigger than the space it has (so it can't cover the words) */
+@supports (width:1cqmin){
+  .dial{container-type:size}
+  .dial svg{width:min(68vw,300px,38vh,100cqmin);height:min(68vw,300px,38vh,100cqmin)}
+  .clock{font-size:min(22vw,108px,13vh,34cqmin)}
+}
+.tart .fig{color:#8ef0c8}
+.timer.rest .tart .fig{color:#8fd0ff}
+.tart small{position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:10.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.12);white-space:nowrap}
+
 /* ---------- iPad, desktop and landscape ---------- */
 .cols,.col{display:flex;flex-direction:column;gap:14px}
 .plangrid{display:flex;flex-direction:column;gap:14px}
@@ -528,10 +564,15 @@ textarea{min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:12p
   .dial{grid-area:dial;min-height:0}
   .dial svg{width:min(44vw,64vh,520px);height:min(44vw,64vh,520px)}
   .clock{font-size:min(15vw,22vh,180px)}
+  @supports (width:1cqmin){
+    .dial svg{width:min(44vw,64vh,520px,100cqmin);height:min(44vw,64vh,520px,100cqmin)}
+    .clock{font-size:min(15vw,22vh,180px,30cqmin)}
+  }
   .tfoot{grid-area:foot}
   .tfoot .next,.tfoot .hfline{text-align:left}
   .tcontrols{grid-area:ctl;margin:0;max-width:460px}
   .ex{font-size:clamp(34px,5vw,64px)}
+  .tart{width:clamp(120px,min(24vw,34vh),320px)}
 }
 @media (orientation:landscape) and (max-height:520px){
   .timer{row-gap:6px;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom))}
@@ -907,6 +948,164 @@ const PLANS = [
    cool:[]}
 ];
 const WEEK = [["Mon","hiit"],["Tue","walk"],["Wed","lower"],["Thu","walk"],["Fri","beginner"],["Sat","walk"],["Sun",null]];
+/* ---------- exercise illustrations ---------- */
+// Simple animated figures that show each move. Only figureSVG() and MOVES are used by the rest of the app.
+const {figureSVG, MOVES} = (() => {
+// Each move is a few key poses of a simple figure; the figure moves smoothly between them.
+// Box is 200 x 160, floor at y = 150. Angles: limbs 0 = straight down, + = forward (right);
+// torso 0 = upright, + = leaning forward. A limb is [upper, lower] angles, or {t:[x,y]} to reach a
+// point (feet on the floor, hands on a wall), or {r:[dx,dy], from:"N"|"P"|"H"} to reach a point near the body.
+const FIG = {floor:150, torso:44, neck:15, arm:23, fore:22, thigh:29, shin:29};
+const STAND = {p:[100,92], t:0, a:[6,10], b:[-6,-2], k:[2,0], l:[-2,0]};
+const pose = o => Object.assign({}, STAND, o);
+const PLANK = {p:[100,124.4], t:63.8, a:{t:[139.5,150], bend:1}, b:{t:[135.5,150], bend:1}, k:{t:[48,150], bend:-1}, l:{t:[44,150], bend:-1}};
+const CROUCH = {p:[92,126], t:64, a:{t:[126,150], bend:1}, b:{t:[122,150], bend:1}, k:{t:[103,150], bend:-1}, l:{t:[99,150], bend:-1}};
+const GOBLET = {r:[13,16], from:"N", bend:1};
+const walk = (dur, swing) => ({dur, frames:[
+  pose({p:[100,93], t:4, a:[-swing,-swing*.5], b:[swing,swing*1.7], k:[28,8], l:[-22,-35]}),
+  pose({p:[100,93], t:4, a:[swing,swing*1.7], b:[-swing,-swing*.5], k:[-22,-35], l:[28,8]})]});
+const MOVES = {
+  "March in place": {dur:1.1, frames:[
+    pose({a:[-35,-15], b:[40,75], k:[75,5], l:[0,0]}),
+    pose({a:[40,75], b:[-35,-15], k:[0,0], l:[75,5]})]},
+  "Jumping jacks": {dur:.9, front:true, frames:[
+    pose({a:[14,8], b:[-14,-8], k:[5,3], l:[-5,-3]}),
+    pose({p:[100,88], a:[140,160], b:[-140,-160], k:[22,22], l:[-22,-22]})]},
+  "Bodyweight squats": {dur:2.4, frames:[
+    pose({k:{t:[104,150], bend:-1}, l:{t:[98,150], bend:-1}}),
+    pose({p:[82,118], t:32, a:[90,92], b:[86,90], k:{t:[104,150], bend:-1}, l:{t:[98,150], bend:-1}})]},
+  "Wall push-ups": {dur:2.2, wall:160, frames:[
+    pose({p:[97.6,97], t:24, a:{t:[158,62], bend:1}, b:{t:[158,66], bend:1}, k:{t:[74,150], bend:-1}, l:{t:[70,150], bend:-1}}),
+    pose({p:[108.1,103.1], t:36, a:{t:[158,62], bend:1}, b:{t:[158,66], bend:1}, k:{t:[74,150], bend:-1}, l:{t:[70,150], bend:-1}})]},
+  "Glute bridges": {dur:2.4, mat:true, frames:[
+    pose({p:[108,140], t:-88, a:{t:[100,147], bend:-1}, b:{t:[96,147], bend:-1}, k:{t:[142,150], bend:-1}, l:{t:[138,150], bend:-1}}),
+    pose({p:[104,120], t:-114, tilt:24, a:{t:[100,147], bend:-1}, b:{t:[96,147], bend:-1}, k:{t:[142,150], bend:-1}, l:{t:[138,150], bend:-1}})]},
+  "High knees": {dur:.55, frames:[
+    pose({p:[100,89], t:-4, a:[-45,-10], b:[50,130], k:[100,10], l:[0,-4]}),
+    pose({p:[100,89], t:-4, a:[50,130], b:[-45,-10], k:[0,-4], l:[100,10]})]},
+  "Burpees": {dur:3.6, peak:2, frames:[
+    pose({}), pose(CROUCH), pose(PLANK), pose(CROUCH),
+    pose({p:[100,84], t:-4, a:[165,172], b:[160,170], k:[4,2], l:[-4,-2]})]},
+  "Mountain climbers": {dur:.7, mat:true, frames:[
+    pose({...PLANK, p:[100,122], t:64, k:{t:[106,148], bend:-1}, l:{t:[46,150], bend:-1}}),
+    pose({...PLANK, p:[100,122], t:64, k:{t:[46,150], bend:-1}, l:{t:[106,148], bend:-1}})]},
+  "Jump squats": {dur:1.5, frames:[
+    pose({p:[82,118], t:30, a:[-30,-20], b:[-34,-24], k:{t:[104,150], bend:-1}, l:{t:[98,150], bend:-1}}),
+    pose({p:[100,74], a:[125,150], b:[120,145], k:[22,-18], l:[12,-28]})]},
+  "Push-ups": {dur:2.2, mat:true, frames:[
+    pose(PLANK),
+    pose({...PLANK, p:[105.3,140.9], t:81})]},
+  "Plank": {dur:3.2, mat:true, frames:[
+    pose({p:[100,134.6], t:74.7, a:[0,90], b:[0,88], k:{t:[44,150], bend:-1}, l:{t:[40,150], bend:-1}}),
+    pose({p:[100,133], t:73.5, a:[0,90], b:[0,88], k:{t:[44,150], bend:-1}, l:{t:[40,150], bend:-1}})]},
+  "Forward lunges": {dur:2.4, frames:[
+    pose({k:{t:[102,150], bend:-1}, l:{t:[98,150], bend:-1}}),
+    pose({p:[100,118], a:[8,12], b:[-4,0], k:{t:[134,150], bend:-1}, l:{t:[72,150], bend:-1}})]},
+  "Side-lying leg raises": {dur:2.2, mat:true, frames:[
+    pose({p:[116,140], t:-80, tilt:40, a:{t:[106,132], bend:-1}, b:{t:[60,148], bend:-1}, k:[88,88], l:[90,90]}),
+    pose({p:[116,140], t:-80, tilt:40, a:{t:[106,132], bend:-1}, b:{t:[60,148], bend:-1}, k:[125,125], l:[90,90]})]},
+  "Crunches": {dur:2, mat:true, frames:[
+    pose({p:[110,140], t:-90, a:{r:[5,-7], from:"H", bend:-1}, b:{r:[3,-5], from:"H", bend:-1}, k:{t:[146,150], bend:-1}, l:{t:[142,150], bend:-1}}),
+    pose({p:[110,140], t:-58, tilt:10, a:{r:[5,-7], from:"H", bend:-1}, b:{r:[3,-5], from:"H", bend:-1}, k:{t:[146,150], bend:-1}, l:{t:[142,150], bend:-1}})]},
+  "Easy walk": walk(1.4, 22),
+  "Brisk walk": walk(1.05, 30),
+  "Fast walk": walk(.8, 40),
+  "Full body stretch": {dur:7, front:true, peak:1, frames:[
+    pose({a:[172,176], b:[-172,-176], k:[6,4], l:[-6,-4]}),
+    pose({t:16, a:[150,148], b:[-178,158], k:[6,4], l:[-6,-4]}),
+    pose({a:[172,176], b:[-172,-176], k:[6,4], l:[-6,-4]}),
+    pose({t:-16, a:[178,-158], b:[-150,-148], k:[6,4], l:[-6,-4]})]},
+  "Rest": {dur:4, frames:[
+    pose({a:{r:[7,-3], from:"P", bend:-1}, b:{r:[3,-3], from:"P", bend:-1}}),
+    pose({p:[100,91], a:{r:[7,-3], from:"P", bend:-1}, b:{r:[3,-3], from:"P", bend:-1}})]},
+  "Halo": {dur:2.6, front:true, bell:"ab", bo:[0,0], frames:[
+    pose({a:{t:[124,30], bend:-1}, b:{t:[124,30], bend:1}}),
+    pose({a:{t:[100,12], bend:-1}, b:{t:[100,12], bend:1}}),
+    pose({a:{t:[76,30], bend:-1}, b:{t:[76,30], bend:1}}),
+    pose({a:{t:[100,58], bend:1}, b:{t:[100,58], bend:-1}})]},
+  "Kettlebell deadlift": {dur:2.8, bell:"ab", bz:"front", frames:[
+    pose({a:{t:[109,93], bend:1}, b:{t:[107,93], bend:1}}),
+    pose({p:[80,100], t:72, a:{t:[114,128], bend:1}, b:{t:[112,128], bend:1}, k:{t:[103,150], bend:-1}, l:{t:[99,150], bend:-1}})]},
+  "Goblet squat": {dur:2.6, bell:"ab", bo:[2,9], frames:[
+    pose({a:GOBLET, b:GOBLET, k:{t:[104,150], bend:-1}, l:{t:[98,150], bend:-1}}),
+    pose({p:[84,122], t:18, a:GOBLET, b:GOBLET, k:{t:[104,150], bend:-1}, l:{t:[98,150], bend:-1}})]},
+  "Kettlebell swing": {dur:1.5, bell:"ab", frames:[
+    pose({p:[80,100], t:66, a:{t:[96,118], bend:1}, b:{t:[94,118], bend:1}, k:{t:[103,150], bend:-1}, l:{t:[99,150], bend:-1}, bo:[-6,9]}),
+    pose({t:-4, a:{t:[141,56], bend:1}, b:{t:[139,56], bend:1}, k:{t:[103,150], bend:-1}, l:{t:[99,150], bend:-1}, bo:[11,2]})]},
+  "Bent-over row": {dur:2.2, bell:"a", frames:[
+    pose({p:[86,98], t:62, a:{t:[126,118], bend:1}, b:{t:[110,117], bend:1}, k:{t:[104,150], bend:-1}, l:{t:[100,150], bend:-1}}),
+    pose({p:[86,98], t:62, a:{t:[103,99], bend:1}, b:{t:[110,117], bend:1}, k:{t:[104,150], bend:-1}, l:{t:[100,150], bend:-1}})]},
+  "Reverse lunge": {dur:2.6, bell:"ab", bo:[2,9], frames:[
+    pose({a:GOBLET, b:GOBLET, k:{t:[104,150], bend:-1}, l:{t:[100,150], bend:-1}}),
+    pose({p:[92,122], t:4, a:GOBLET, b:GOBLET, k:{t:[106,150], bend:-1}, l:{t:[58,150], bend:-1}})]},
+  "Overhead press": {dur:2.2, bell:"a", frames:[
+    pose({a:{r:[9,7], from:"N", bend:1}, bo:[3,9]}),
+    pose({a:{r:[3,-44], from:"N", bend:-1}, bo:[0,-4]})]},
+  "Suitcase march": {dur:1.2, bell:"a", frames:[
+    pose({a:[0,0], b:[28,45], k:[70,5], l:[0,0]}),
+    pose({a:[0,0], b:[-22,-10], k:[0,0], l:[70,5]})]}
+};
+const r1f = v => Math.round(v * 10) / 10;
+function ik(S, T, L1, L2, bend){
+  let dx = T[0] - S[0], dy = T[1] - S[1], d = Math.hypot(dx, dy) || .001;
+  const max = L1 + L2 - .01; if(d > max){ dx *= max / d; dy *= max / d; d = max; }
+  const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, L1 * L1 - a * a)), ux = dx / d, uy = dy / d;
+  return [[S[0] + ux * a - uy * h * bend, S[1] + uy * a + ux * h * bend], [S[0] + dx, S[1] + dy]];
+}
+const down = (o, deg, len) => [o[0] + Math.sin(deg * Math.PI / 180) * len, o[1] + Math.cos(deg * Math.PI / 180) * len];
+const up = (o, deg, len) => [o[0] + Math.sin(deg * Math.PI / 180) * len, o[1] - Math.cos(deg * Math.PI / 180) * len];
+function rig(f, front){
+  const P = f.p, N = up(P, f.t, FIG.torso), H = up(N, f.t + (f.tilt || 0), FIG.neck);
+  const sA = front ? [N[0] + 12, N[1] + 4] : N, sB = front ? [N[0] - 12, N[1] + 4] : N;
+  const hA = front ? [P[0] + 7, P[1]] : P, hB = front ? [P[0] - 7, P[1]] : P;
+  const base = {N, P, H};
+  const limb = (spec, root, L1, L2) => {
+    if(Array.isArray(spec)){ const j = down(root, spec[0], L1); return [j, down(j, spec[1], L2)]; }
+    const T = spec.t || [base[spec.from][0] + spec.r[0], base[spec.from][1] + spec.r[1]];
+    return ik(root, T, L1, L2, spec.bend || 1);
+  };
+  const [aE, aH] = limb(f.a, sA, FIG.arm, FIG.fore), [bE, bH] = limb(f.b, sB, FIG.arm, FIG.fore);
+  const [aK, aF] = limb(f.k, hA, FIG.thigh, FIG.shin), [bK, bF] = limb(f.l, hB, FIG.thigh, FIG.shin);
+  return {N, P, H, sA, sB, hA, hB, aE, aH, bE, bH, aK, aF, bK, bF};
+}
+const pt = q => `${r1f(q[0])} ${r1f(q[1])}`;
+const reduceMotion = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+function figureSVG(name, {animate = true, cls = "", frame = null} = {}){
+  const m = MOVES[name] || MOVES.Rest;
+  const G = m.frames.map(f => rig(f, m.front));
+  const moving = animate && frame == null && G.length > 1 && !reduceMotion();
+  const pi = frame ?? Math.min(m.peak ?? 1, G.length - 1), pick = moving ? null : G[pi];
+  const n = G.length, kt = Array.from({length:n + 1}, (_, i) => r1f(i / n * 1000) / 1000).join(";"), ks = Array(n).fill(".42 0 .58 1").join(";");
+  const anim = (attr, vals) => `<animate attributeName="${attr}" dur="${m.dur}s" repeatCount="indefinite" calcMode="spline" keyTimes="${kt}" keySplines="${ks}" values="${[...vals, vals[0]].join(";")}"/>`;
+  const path = (fn, extra) => {
+    if(!moving) return `<path d="${fn(pick)}" ${extra}/>`;
+    const ds = G.map(fn); return `<path d="${ds[0]}" ${extra}>${anim("d", ds)}</path>`;
+  };
+  const head = moving ? `<circle cx="${r1f(G[0].H[0])}" cy="${r1f(G[0].H[1])}" r="10.5">${anim("cx", G.map(g => r1f(g.H[0])))}${anim("cy", G.map(g => r1f(g.H[1])))}</circle>`
+                      : `<circle cx="${r1f(pick.H[0])}" cy="${r1f(pick.H[1])}" r="10.5"/>`;
+  let bell = "";
+  if(m.bell){
+    const at = (g, f) => { const o = f.bo || m.bo || [0, 12]; const h = m.bell === "ab" ? [(g.aH[0] + g.bH[0]) / 2, (g.aH[1] + g.bH[1]) / 2] : g.aH; return `${r1f(h[0] + o[0])} ${r1f(h[1] + o[1])}`; };
+    const spots = G.map((g, i) => at(g, m.frames[i]));
+    const tr = moving ? spots[0] : at(pick, m.frames[pi]);
+    bell = `<g class="kb" fill="#e8873a" stroke="#e8873a" stroke-width="0" transform="translate(${tr})">${moving ? `<animateTransform attributeName="transform" type="translate" dur="${m.dur}s" repeatCount="indefinite" calcMode="spline" keyTimes="${kt}" keySplines="${ks}" values="${[...spots, spots[0]].join(";")}"/>` : ""}<path d="M-5.5 -4 C-7 -15 7 -15 5.5 -4" fill="none" stroke-width="3.2"/><circle r="8.5"/></g>`;
+  }
+  const arm = s => g => `M${pt(g["s" + s])}L${pt(g[s.toLowerCase() + "E"])}L${pt(g[s.toLowerCase() + "H"])}`;
+  const leg = (h, k, f) => g => `M${pt(g[h])}L${pt(g[k])}L${pt(g[f])}`;
+  const ground = m.mat ? `<rect class="mat" x="24" y="147" width="152" height="6" rx="3"/>` : `<path class="floor" d="M36 150.5H164"/>`;
+  const wall = m.wall ? `<rect class="wall" x="${m.wall}" y="18" width="7" height="132" rx="2"/>` : "";
+  const far = m.front ? "" : ` class="far"`;
+  return `<svg class="fig ${cls}" viewBox="0 -18 200 178" aria-hidden="true">${ground}${wall}
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <g${far} stroke-width="9">${path(arm("B"), "")}${path(leg("hB", "bK", "bF"), "")}</g>
+      ${m.bell === "ab" && m.bz !== "front" ? bell : ""}
+      ${path(g => `M${pt(g.P)}L${pt(g.N)}`, 'stroke-width="13"')}
+      <g stroke-width="9.5">${path(leg("hA", "aK", "aF"), "")}</g>${m.bz === "front" ? bell : ""}<g stroke-width="9.5">${path(arm("A"), "")}</g>
+    </g>
+    <g fill="currentColor">${head}</g>${m.bell === "a" ? bell : ""}</svg>`;
+}
+return {figureSVG, MOVES};
+})();
 // [name, MET, words people use]
 const ACTIVITIES = [
   ["Brisk walking",4.3,/\b(brisk walk(ing|ed)?|power walk(ing|ed)?|fast walk(ing)?)\b/],
@@ -1131,6 +1330,7 @@ function renderToday(){
         <div class="grow"><span class="eyebrow">Today's workout</span><h3>${tp.name}</h3><p class="small muted">${planMin(tp)} min · ${tp.level} · about ${kcalFor(tp.met, planMin(tp))} kcal</p></div>
         ${done ? `<span class="badge">${I.check}Done</span>` : ""}
       </div>
+      <div class="figstrip">${[...new Set(tp.block.map(([n]) => n))].map(n => `<button class="figbtn" data-action="move" data-name="${esc(n)}" aria-label="How to do ${esc(n)}">${figureSVG(n, {animate:false})}</button>`).join("")}</div>
       <div class="grid2"><button class="btn primary" data-action="start" data-id="${tp.id}">${I.play}Start</button><a class="btn" href="#counter">Count reps</a></div>`
       : `
       <div class="wrow">
@@ -1235,7 +1435,7 @@ function renderWorkouts(){
         <span class="tag ${p.level}">${p.level}</span>
       </div>
       <p class="small">${p.desc}${p.rounds>1?` ${p.rounds} rounds, ${p.rest}s rest between moves.`:""}</p>
-      <div class="movechips">${p.block.map(([n,s])=>`<span class="mchip">${n} <b class="num">${durLabel(s)}</b></span>`).join("")}</div>
+      <div class="movetiles">${p.block.map(([n,s])=>`<button class="mtile" data-action="move" data-name="${esc(n)}" aria-label="How to do ${esc(n)}">${figureSVG(n, {animate:false})}<span>${n}</span><b class="num">${durLabel(s)}</b></button>`).join("")}</div>
       <button class="btn primary block" data-action="start" data-id="${p.id}">${I.play}Start ${p.name}</button>
     </article>`).join("")}</div>
     <div class="card">
@@ -1427,8 +1627,9 @@ function buildTimer(){
     </div>
     <div class="tbar"><i id="tBar"></i></div>
     <div class="tmain">
-      <span class="phase" id="tPhase"></span>
-      <h2 class="ex" id="tEx"></h2>
+      <div class="ttext"><span class="phase" id="tPhase"></span>
+      <h2 class="ex" id="tEx"></h2></div>
+      <div class="tart" id="tArt" aria-hidden="true"></div>
       <p class="cue" id="tCue"></p>
     </div>
     <div class="dial">
@@ -1554,6 +1755,10 @@ function renderTimer(){
   setText("#tPhase", T.paused ? "Paused" : s.kind);
   setText("#tEx", s.name);
   setText("#tCue", CUES[s.name] || "");
+  const art = s.rest && nx ? nx.name : s.name, artKey = art + (s.rest ? "|next" : "");
+  if(T.art !== artKey){ T.art = artKey; $("#tArt").innerHTML = figureSVG(art) + (s.rest && nx ? "<small>Up next</small>" : ""); }
+  const fsvg = $("#tArt svg");
+  if(fsvg && fsvg.pauseAnimations){ if(T.paused || T.waiting) fsvg.pauseAnimations(); else fsvg.unpauseAnimations(); }
   const mm = Math.floor(T.left/60), ss = String(T.left%60).padStart(2,"0");
   setText("#tClock", mm ? `${mm}:${ss}` : String(T.left));
   $("#tRing").style.strokeDashoffset = (DIAL_C*(1 - T.left/s.secs)).toFixed(2);
@@ -1982,6 +2187,13 @@ function closeSheet(){
   lastFocus = null;
 }
 
+function moveSheet(name){
+  const used = PLANS.filter(p => [...p.warm, ...p.block, ...p.cool].some(([n]) => n === name)).map(p => p.name);
+  openSheet({title:esc(name), kind:"move", body:`
+    <div class="movefig">${figureSVG(name)}</div>
+    <p>${CUES[name] || ""}</p>
+    ${used.length ? `<p class="small muted">In ${listJoin(used)}.</p>` : ""}`});
+}
 function counterSheet(edit){
   const c = edit ? activeCounter() : {name:"", target:20};
   openSheet({title: edit ? "Edit counter" : "New counter", body:`
@@ -2115,7 +2327,7 @@ const HELP = [
   ["Water", ["Add a glass of water", "I drank 3 glasses", "Remove a glass of water"]],
   ["Food", ["I had 2 rotis and daal", "Kellogg's Special K with a cup of milk", "Add half a cup of rice", "Chicken shawarma 450 calories", "Remove the last food"]],
   ["Reps", ["Add 20 squats", "Switch to push-ups", "One more", "Set the target to 30", "Reset the counter"]],
-  ["Workouts", ["Start today's workout", "Start HIIT", "Start the kettlebell workout", "During a workout: pause, resume, skip, finish", "I walked for 30 minutes"]],
+  ["Workouts", ["Start today's workout", "Start HIIT", "Start the kettlebell workout", "How do I do a burpee?", "During a workout: pause, resume, skip, finish", "I walked for 30 minutes"]],
   ["Weight", ["My weight is 78.5", "I weigh 172 pounds", "Set my goal weight to 65"]],
   ["Questions", ["How am I doing?", "How many calories are left?", "What's my streak?"]],
   ["Pro", ["What's for lunch?", "Log my lunch", "How much protein have I had?", "Show my grocery list"]],
@@ -2366,11 +2578,20 @@ function interpret(t, src){
   if(T && (r = timerCmd(t))) return r;
   if((r = themeCmd(t))) return r;
   if((r = proCmd(t))) return r;
+  if((r = howToCmd(t))) return r;
   if((r = planCmd(t))) return r;
   if((r = statusCmd(t))) return r;
   if(QUESTION.test(t)) return null;
   for(const fn of [navCmd, weightCmd, waterCmd, startCmd, activityCmd, counterCmd, foodCmd]){ r = fn(t, src); if(r) return r; }
   return null;
+}
+function howToCmd(t){
+  const m = t.match(/^(?:how (?:do (?:i|you)|to|should i) (?:do |perform )?|show me (?:how to do )?|teach me |demo )(?:an? |the )?(.+?)(?: properly| correctly| right)?$/);
+  if(!m) return null;
+  const want = singular(squash(m[1]));
+  const name = Object.keys(MOVES).find(n => singular(squash(n)) === want) || Object.keys(MOVES).find(n => { const k = singular(squash(n)); return want.length >= 4 && (k.includes(want) || want.includes(k)); });
+  if(!name || name === "Rest") return null;
+  return {msg:`Here's how to do ${name.toLowerCase()}.`, next:() => moveSheet(name), quiet:true};
 }
 function timerCmd(t){
   if(/^(pause|wait|hold|hold on|stop|break|pause (it|workout|the workout|timer|the timer))$/.test(t)){ if(!T.paused) togglePause(); return {msg:"Paused.", quiet:true}; }
@@ -2417,7 +2638,7 @@ function statusCmd(t){
 }
 const TAB_NAMES = {today:"Today", counter:"the counter", workouts:"Workouts", food:"Food", progress:"Progress"};
 function navCmd(t){
-  const m = t.match(/^(go to|goto|open|show|show me|switch to|take me to|view|see|bring up|navigate to)( the| my)? (.+)$/) || (/^(today|home|counter|workouts|food|progress|settings)$/.test(t) ? [0, 0, 0, t] : null);
+  const m = t.match(/^(go to|goto|open|show me|show|switch to|take me to|view|see|bring up|navigate to)( the| my)? (.+)$/) || (/^(today|home|counter|workouts|food|progress|settings)$/.test(t) ? [0, 0, 0, t] : null);
   if(!m) return null;
   const x = m[3];
   if(/\bsettings?\b/.test(x)) return {msg:"Opened settings.", next:settingsSheet, quiet:true};
@@ -2783,6 +3004,7 @@ document.addEventListener("click", e => {
     case "reset": resetCounter(activeCounter()); break;
     case "pick": S.active = el.dataset.id; save(); renderCounter(); if(hands && hands.mode === "counter") hands.lastNum = activeCounter().count; break;
     case "addCounter": counterSheet(false); break;
+    case "move": moveSheet(el.dataset.name); break;
     case "editCounter": counterSheet(true); break;
     case "presetTarget": $("#cTarget").value = el.dataset.v; el.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", b===el)); break;
     case "delCounter": { const gone = activeCounter(); S.counters = S.counters.filter(c=>c.id!==gone.id); S.active = S.counters[0].id; save(); closeSheet(); renderCounter(); toast(`Deleted ${gone.name}`); break; }

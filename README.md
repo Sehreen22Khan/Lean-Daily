@@ -1,6 +1,6 @@
 # Lean Daily
 
-A phone-first web app for losing weight: a daily calorie target, food log, water, home workouts with a timer and voice coach, and a big tap counter for reps. You can talk to it, and Siri can use it. Everything is stored on the phone. No account, no server.
+A phone-first web app for losing weight: a daily calorie target, food log, water, home workouts with a timer, voice coach and moving pictures of every move, and a big tap counter for reps. You can talk to it, and Siri can use it. Everything is stored on the phone. No account, no server.
 
 Live site: https://sehreen22khan.github.io/Lean-Daily/
 
@@ -13,6 +13,7 @@ Tap the green mic and talk normally. For example:
 - "Add 20 squats", "Switch to push-ups", "One more", "Set the target to 30"
 - "Start today's workout". During a workout: "pause", "resume", "skip", "finish"
 - "Start the kettlebell workout" (one kettlebell, about 23 minutes; the coach tells you when to switch arms)
+- "How do I do a burpee?", "Show me goblet squats" (opens a moving picture of the move and a tip)
 - "I walked for 30 minutes"
 - "My weight is 78.5", "I weigh 172 pounds"
 - "How am I doing?", "How many calories are left?"
@@ -21,6 +22,12 @@ Tap the green mic and talk normally. For example:
 On the counter, turn on **Count out loud** and count your reps out loud. In a workout, the mic button at the top lets you say "pause" or "skip" without touching the phone.
 
 If a browser can't do speech, the mic sheet has a text box. The phone keyboard's own dictation mic works there too.
+
+## Workout pictures
+
+Every move has a small moving figure that shows how to do it. Tap a move on a workout card (or on Today's workout) to see it large, with a tip and which workouts use it. During a workout the timer shows the current move, and during rests it shows the next one. If the phone has Reduce Motion turned on, the figures stand still.
+
+The figures are drawn by code in `index.html` (search for `MOVES`): each move is a few key poses, and the app moves smoothly between them. No image files are needed, so they work offline.
 
 ## iPad and landscape
 
