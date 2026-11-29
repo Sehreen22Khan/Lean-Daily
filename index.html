@@ -390,6 +390,7 @@ textarea{min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:12p
 .timer.paused .phase{background:#ff8a66;color:#2a0e05}
 .ex{font-family:var(--font-display);font-size:clamp(34px,10vw,52px);font-weight:700;line-height:1}
 .ex.long{font-size:clamp(30px,8.4vw,44px)}
+.ex.xlong{font-size:clamp(26px,7vw,36px)}
 .cue{opacity:.78;max-width:44ch;font-size:15px}
 .dial{position:relative;flex:1;min-height:150px;display:grid;place-items:center}
 .dial svg{position:absolute;width:min(68vw,300px,38vh);height:min(68vw,300px,38vh);transform:rotate(-90deg)}
@@ -400,6 +401,10 @@ textarea{min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:12p
 .next{text-align:center;opacity:.78;font-size:14px}
 .hfline{text-align:center;font-size:13px;color:#8ef0c8}
 .hfline[hidden]{display:none}
+.hfline.warn{color:#ffd166;font-weight:600}
+.tic.attn,.handsfree.attn{opacity:1;color:#ffd166;border-color:#ffd166;animation:attnPulse 1.4s ease-in-out infinite}
+@keyframes attnPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,209,102,.55)}50%{box-shadow:0 0 0 9px rgba(255,209,102,0)}}
+@media (prefers-reduced-motion: reduce){ .tic.attn,.handsfree.attn{animation:none} }
 .tcontrols{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;max-width:420px;width:100%;margin:0 auto}
 .tbtn{min-height:54px;border-radius:16px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .tbtn svg{width:16px;height:16px}
@@ -490,6 +495,8 @@ textarea{min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:12p
 .fig .wall{fill:currentColor;opacity:.22}
 .fig .bar{stroke:currentColor;stroke-width:4.5;stroke-linecap:round;opacity:.5}
 .fig .rope{opacity:.55}
+.fig .chair{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:.4}
+.fig .focus{fill:#e8873a;opacity:.9}
 .movetiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .mtile{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px 9px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:12.5px;font-weight:600;line-height:1.25;text-align:center;transition:transform .08s,border-color .15s}
 .mtile:hover{border-color:var(--brand)}
@@ -582,12 +589,14 @@ textarea{min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:12p
   .tcontrols{grid-area:ctl;margin:0;max-width:460px}
   .ex{font-size:clamp(34px,5vw,64px)}
   .ex.long{font-size:clamp(28px,4vw,52px)}
+  .ex.xlong{font-size:clamp(24px,2.9vw,40px)}
   .tart{width:clamp(120px,min(24vw,34vh),320px)}
 }
 @media (orientation:landscape) and (max-height:520px){
   .timer{row-gap:6px;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom))}
   .ex{font-size:30px}
   .ex.long{font-size:26px}
+  .ex.xlong{font-size:23px}
   .cue{font-size:13px}
   .play{width:62px;height:62px}
   .play svg{width:26px;height:26px}
@@ -684,6 +693,7 @@ const I = {
   speaker: sv('<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'),
   bulb: sv('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'),
   check: sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 'fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"'),
+  chair: sv('<path d="M7 3v18M7 13h10v8"/>', 'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"'),
   stretch: sv('<circle cx="12" cy="4.2" r="2"/><path d="M12 8.5v6.5M12 15l-3.2 6M12 15l3.2 6M12 10.5 6.5 5M12 10.5l5.5-5.5"/>', 'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"'),
   kettlebell: sv('<path d="M7.6 10.6 6.9 6.2a1.6 1.6 0 0 1 1.6-1.9h7a1.6 1.6 0 0 1 1.6 1.9l-.7 4.4"/><path d="M8.5 20.5a6.5 6.5 0 1 1 7 0z"/>'),
   sparkle: sv('<path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9-1.9 5.6-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M19 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>', 'fill="currentColor"'),
@@ -821,10 +831,12 @@ function say(text, kind = "reply"){
     const u = new SpeechSynthesisUtterance(text);
     u.lang = speechLang(); u.rate = 1.03;
     const v = pickVoice(); if(v) u.voice = v;
-    ttsUntil = Date.now() + 900 + text.length * 75;
-    u.onend = u.onerror = () => { ttsUntil = Date.now() + 450; };
+    const est = 900 + text.length * 75;
+    ttsUntil = Date.now() + est;
+    handsHold(u, est + 2500);   // hands-free: don't listen to our own voice
+    u.onend = u.onerror = () => { ttsUntil = Date.now() + 450; handsRelease(u); };
     speechSynthesis.speak(u);
-  }catch(e){}
+  }catch(e){ handsRelease(); }
 }
 
 /* ---------- content ---------- */
@@ -982,6 +994,26 @@ const CUES = {
   "Kettlebell high pull":"Hinge and grab the bell with both hands. Snap your hips forward and pull it to your chest, elbows high.",
   "Kettlebell floor press":"Lie on your back, bell in one hand, elbow on the floor. Press it straight up and lower slowly. Switch arms halfway.",
   "Kettlebell curl":"Hold the bell by the handle, elbow tucked in. Curl it to your shoulder and lower slowly. Switch arms halfway.",
+  "Sit to stand":"Sit near the front of a sturdy chair, feet flat. Lean forward and stand up without using your hands if you can, then sit back down slowly.",
+  "Seated marching":"Sit tall without leaning on the backrest. Lift one knee, then the other, as if marching. Hold the chair seat if you need to.",
+  "Seated knee extensions":"Sit tall and hold the sides of the chair. Straighten one knee, pull your toes toward you, hold for a few seconds, then lower slowly. Switch legs halfway.",
+  "Ankle pumps":"Sit tall, hold the chair and lift one foot off the floor. Point your toes away, then pull them toward you. Switch feet halfway.",
+  "Seated arm raises":"Sit tall. Raise both arms slowly up over your head, then lower them. Go only as high as is comfortable.",
+  "Seated hamstring stretch":"Sit on the front of the chair with one leg straight and the heel on the floor. Sit tall and lean forward gently until you feel the back of your leg. Switch legs halfway.",
+  "Chin tucks":"Sit or stand tall and look ahead. Gently slide your chin straight back, as if making a double chin. Hold for a few seconds, then relax.",
+  "Shoulder squeezes":"Elbows bent at your sides. Squeeze your shoulder blades together and down, hold for a few seconds, then relax.",
+  "Mini squats":"Hold the back of a sturdy chair. Bend your knees a little as if starting to sit, then stand up straight. Keep your heels down.",
+  "Toe raises":"Hold the back of a sturdy chair. Lift your toes off the floor, keeping your heels down, then lower them slowly.",
+  "Standing hamstring curls":"Hold the back of a sturdy chair. Bend one knee to bring your heel toward your bottom, then lower it slowly. Switch legs halfway.",
+  "Standing side leg raises":"Hold a chair or wall and stand tall. Lift one leg out to the side, keeping your toes pointing forward, then lower slowly. Switch legs halfway.",
+  "One-leg stand":"Hold the back of a sturdy chair. Lift one foot a little off the floor and balance for as long as you can. Switch legs halfway. As you improve, hold on more lightly.",
+  "Heel-to-toe walk":"Walk forward in a straight line, putting your heel just in front of your other toes each step. Stay near a wall or counter for safety.",
+  "Standing back extension":"Stand with your hands on your lower back. Gently lean back a little, keeping your knees straight, then return. Never push into pain.",
+  "Pelvic tilts":"Lie on your back with knees bent. Tighten your stomach and gently press your lower back into the floor, tilting your hips. Hold, then relax.",
+  "Knee to chest":"Lie on your back with knees bent. Bring one knee toward your chest with your hands and hold gently. Switch legs halfway.",
+  "Heel slides":"Lie on your back. Slowly slide one heel toward your bottom, bending the knee, then slide it back out. Switch legs halfway.",
+  "Kegel holds":"Tighten the muscles you would use to stop the flow of urine and lift them up and in. Hold for 5 seconds, then relax for 5 seconds. Breathe normally and keep your stomach, thighs and bottom relaxed.",
+  "Kegel quick squeezes":"Quickly squeeze and lift the same muscles, then let go. About one squeeze a second. Don't hold your breath.",
   "Rest":"Breathe and sip some water. Next exercise coming up."
 };
 const PLANS = [
@@ -1045,6 +1077,26 @@ const PLANS = [
    warm:[["March in place",60],["Halo",40],["Kettlebell deadlift",40]],rounds:3,rest:30,
    block:[["Kettlebell thruster",40],["Kettlebell high pull",30],["Kettlebell sumo deadlift",40],["Kettlebell floor press",40],["Kettlebell curl",40],["Kettlebell swing",30]],
    cool:[["Hamstring stretch",60],["Chest opener",40]]},
+  {id:"chair",name:"Chair Exercises",short:"Chair",level:"Easy",met:2.5,gear:"a sturdy chair",icon:"chair",
+   desc:"Gentle moves you can do sitting down. Good for older adults or anyone getting back into exercise. Use a sturdy chair without wheels.",
+   warm:[["Seated marching",60]],rounds:2,rest:15,
+   block:[["Seated arm raises",40],["Seated knee extensions",60],["Ankle pumps",40],["Shoulder squeezes",40],["Chin tucks",30],["Sit to stand",40]],
+   cool:[["Seated hamstring stretch",60],["Neck stretch",40]]},
+  {id:"balance",name:"Balance & Strength",short:"Balance",level:"Easy",met:3,gear:"a sturdy chair",icon:"walk",
+   desc:"Moves like the ones physiotherapists use to help prevent falls. Keep a sturdy chair or kitchen counter within reach.",
+   warm:[["March in place",60]],rounds:2,rest:20,
+   block:[["Sit to stand",40],["Mini squats",40],["Calf raises",30],["Toe raises",30],["Standing side leg raises",60],["Standing hamstring curls",60],["One-leg stand",60],["Heel-to-toe walk",40]],
+   cool:[["Calf stretch",60]]},
+  {id:"back",name:"Back Care",short:"Back",level:"Easy",met:2.3,icon:"stretch",
+   desc:"Gentle physio moves for a stiff back, done on a mat or bed. Stop if anything hurts, and see a doctor about back pain that is severe or doesn't settle.",
+   warm:[],rounds:1,rest:0,
+   block:[["Pelvic tilts",60],["Knee to chest",60],["Heel slides",60],["Glute bridges",60],["Bird dog",60],["Standing back extension",30],["Hamstring stretch",60],["Shoulder squeezes",30],["Chin tucks",30]],
+   cool:[]},
+  {id:"pelvic",name:"Pelvic Floor",short:"Kegels",level:"Easy",met:1.5,icon:"target",
+   desc:"Kegel exercises strengthen the muscles that control your bladder, for women and men, after childbirth and as you get older. Try to do this 3 times a day. If you're pregnant or have pelvic pain, ask your doctor first.",
+   warm:[],rounds:2,rest:30,
+   block:[["Kegel holds",100],["Kegel quick squeezes",20]],
+   cool:[]},
   {id:"stretch",name:"Stretch & Mobility",short:"Stretch",level:"Easy",met:2.3,icon:"stretch",
    desc:"Everyday stretches, no yoga poses. Good on rest days, after a workout, or after a long day sitting.",
    warm:[],rounds:1,rest:0,
@@ -1053,7 +1105,7 @@ const PLANS = [
 ];
 /* ---------- exercise library ---------- */
 // Every move in the app: [name, group, what you need, can you count reps]
-const EX_GROUPS = [["cardio","Cardio"],["legs","Legs & glutes"],["upper","Upper body"],["core","Core"],["stretch","Stretches"],["bell","Kettlebell"]];
+const EX_GROUPS = [["cardio","Cardio"],["legs","Legs & glutes"],["upper","Upper body"],["core","Core"],["stretch","Stretches"],["physio","Seniors & physio"],["bell","Kettlebell"]];
 const GEAR = {wall:"a wall", chair:"a sturdy chair or bench", step:"a stair or sturdy step", door:"a sturdy doorframe", bar:"a pull-up bar", bell:"a kettlebell", rope:"a skipping rope (optional)"};
 const GEAR_SHORT = {wall:"Wall", chair:"Chair", step:"Step", door:"Doorframe", bar:"Pull-up bar", bell:"Kettlebell", rope:"Rope"};
 const EXERCISES = [
@@ -1073,19 +1125,24 @@ const EXERCISES = [
   ["Full body stretch","stretch","",0], ["Neck stretch","stretch","",0], ["Shoulder stretch","stretch","",0], ["Triceps stretch","stretch","",0],
   ["Chest opener","stretch","",0], ["Standing twists","stretch","",0], ["Toe touches","stretch","",0], ["Hamstring stretch","stretch","",0],
   ["Quad stretch","stretch","",0], ["Hip flexor stretch","stretch","",0], ["Calf stretch","stretch","wall",0], ["Leg swings","stretch","",0], ["Knee hugs","stretch","",0],
+  ["Sit to stand","physio","chair",1], ["Seated marching","physio","chair",0], ["Seated knee extensions","physio","chair",1], ["Ankle pumps","physio","chair",1],
+  ["Seated arm raises","physio","chair",1], ["Seated hamstring stretch","physio","chair",0], ["Chin tucks","physio","",1], ["Shoulder squeezes","physio","",1],
+  ["Mini squats","physio","chair",1], ["Toe raises","physio","chair",1], ["Standing hamstring curls","physio","chair",1], ["Standing side leg raises","physio","chair",1],
+  ["One-leg stand","physio","chair",0], ["Heel-to-toe walk","physio","",0], ["Standing back extension","physio","",1], ["Pelvic tilts","physio","",1],
+  ["Knee to chest","physio","",0], ["Heel slides","physio","",1], ["Kegel holds","physio","",1,[1,100,0]], ["Kegel quick squeezes","physio","",1,[1,20,0]],
   ["Kettlebell deadlift","bell","bell",1], ["Kettlebell sumo deadlift","bell","bell",1], ["Goblet squat","bell","bell",1], ["Kettlebell swing","bell","bell",1],
   ["Halo","bell","bell",1], ["Goblet reverse lunge","bell","bell",1], ["Kettlebell thruster","bell","bell",1], ["Overhead press","bell","bell",1],
   ["Bent-over row","bell","bell",1], ["Kettlebell high pull","bell","bell",1], ["Kettlebell floor press","bell","bell",1], ["Kettlebell curl","bell","bell",1],
   ["Suitcase march","bell","bell",0]
-].map(([name, group, gear, reps]) => ({name, group, gear, reps:!!reps}));
+].map(([name, group, gear, reps, quick]) => ({name, group, gear, reps:!!reps, quick}));
 const EX_BY_NAME = Object.fromEntries(EXERCISES.map(e => [e.name, e]));
 const EX_GROUP_NAME = Object.fromEntries(EX_GROUPS);
 // A quick set of one exercise: [rounds, seconds each, rest between, effort (MET)]
-const QUICK = {cardio:[3,40,20,7], legs:[3,40,20,5], upper:[3,40,20,4.5], core:[3,30,20,4], stretch:[2,40,10,2.3], bell:[3,40,30,6]};
+const QUICK = {cardio:[3,40,20,7], legs:[3,40,20,5], upper:[3,40,20,4.5], core:[3,30,20,4], stretch:[2,40,10,2.3], physio:[2,40,15,2.5], bell:[3,40,30,6]};
 function quickPlan(name){
   const e = EX_BY_NAME[name]; if(!e) return null;
   const walk = {"Easy walk":3, "Brisk walk":4.3, "Fast walk":5}[name];
-  const [rounds, secs, rest, met] = walk ? [1, 600, 0, walk] : QUICK[e.group];
+  const [rounds, secs, rest, met] = walk ? [1, 600, 0, walk] : e.quick ? [...e.quick, QUICK[e.group][3]] : QUICK[e.group];
   return {id:"move:" + name, name, short:name, level:"Easy", met, quick:true, desc:"", warm:[], rounds, rest, block:[[name, secs]], cool:[]};
 }
 const WEEK = [["Mon","hiit"],["Tue","walk"],["Wed","lower"],["Thu","walk"],["Fri","beginner"],["Sat","walk"],["Sun",null]];
@@ -1106,6 +1163,9 @@ const QUAD = {p:[80,121], t:68.7, tilt:14, a:[0,0], b:[0,0], k:[0,-90], l:[0,-90
 const ONBACK = {p:[104,141], t:-90, a:[90,90], b:[88,88]};                                  // lying face up, head left
 const HIPS = {a:{r:[7,-3], from:"P", bend:-1}, b:{r:[3,-3], from:"P", bend:-1}};            // hands on hips
 const CHEST = {a:{t:[104,72], bend:-1}, b:{t:[96,72], bend:1}};                             // facing you, hands together at the chest
+const SEAT = {p:[86,121], a:{t:[110,118], bend:1}, b:{t:[108,118], bend:1}, k:{t:[115,150], bend:-1}, l:{t:[111,150], bend:-1}};   // sitting on a chair (chair:[66,127])
+const GRIP = {a:{t:[92,126], bend:1}, b:{t:[90,126], bend:1}};                              // seated, holding the sides of the chair
+const HOLD = {a:{t:[124,88], bend:1}, b:{t:[122,89], bend:1}};                              // standing, hands on a chair back (chair:[124,127])
 const walk = (dur, swing) => ({dur, frames:[
   pose({p:[100,93], t:4, a:[-swing,-swing*.5], b:[swing,swing*1.7], k:[28,8], l:[-22,-35]}),
   pose({p:[100,93], t:4, a:[swing,swing*1.7], b:[-swing,-swing*.5], k:[-22,-35], l:[28,8]})]});
@@ -1352,6 +1412,77 @@ const MOVES = {
   "Kettlebell curl": {dur:2.2, bell:"a", frames:[
     pose({a:[2,4], bo:[0,10]}),
     pose({a:[4,150], bo:[4,8]})]},
+  /* ----- seniors and physio (chair, balance, back care, pelvic floor) ----- */
+  "Sit to stand": {dur:4.4, chair:[60,127], frames:[
+    pose({p:[80,121], a:[80,88], b:[78,86], k:{t:[110,150], bend:-1}, l:{t:[106,150], bend:-1}}),
+    pose({p:[84,119], t:36, a:[80,88], b:[78,86], k:{t:[110,150], bend:-1}, l:{t:[106,150], bend:-1}}),
+    pose({p:[106,92], t:4, a:[80,88], b:[78,86], k:{t:[110,150], bend:-1}, l:{t:[106,150], bend:-1}}),
+    pose({p:[84,119], t:30, a:[80,88], b:[78,86], k:{t:[110,150], bend:-1}, l:{t:[106,150], bend:-1}})]},
+  "Seated marching": {dur:1.4, chair:[66,127], frames:[
+    pose({...SEAT, a:[-20,60], b:[20,110], k:[112,4]}),
+    pose({...SEAT, a:[20,110], b:[-20,60], l:[112,4]})]},
+  "Seated knee extensions": {dur:3.4, chair:[66,127], feet:true, frames:[
+    pose({...SEAT, ...GRIP}),
+    pose({...SEAT, ...GRIP, k:[90,90], fk:172})]},
+  "Ankle pumps": {dur:1.6, chair:[66,127], feet:true, frames:[
+    pose({...SEAT, ...GRIP, k:[90,90], fk:80}),
+    pose({...SEAT, ...GRIP, k:[90,90], fk:172})]},
+  "Seated arm raises": {dur:3, chair:[66,127], frames:[
+    pose(SEAT),
+    pose({...SEAT, a:[176,178], b:[174,176]})]},
+  "Seated hamstring stretch": {dur:4.4, chair:[70,127], feet:true, frames:[
+    pose({...SEAT, p:[94,121], t:26, a:{t:[128,124], bend:1}, b:{t:[126,124], bend:1}, k:{t:[150,148], bend:-1}, l:{t:[121,150], bend:-1}, fk:160}),
+    pose({...SEAT, p:[94,121], t:40, a:{t:[136,132], bend:1}, b:{t:[134,132], bend:1}, k:{t:[150,148], bend:-1}, l:{t:[121,150], bend:-1}, fk:160})]},
+  "Chin tucks": {dur:2.4, frames:[
+    pose({ho:[4,0]}),
+    pose({ho:[-7,1]})]},
+  "Shoulder squeezes": {dur:2.6, frames:[
+    pose({a:[12,100], b:[10,98]}),
+    pose({t:-3, a:[-28,62], b:[-30,60]})]},
+  "Mini squats": {dur:2.6, chair:[124,127], frames:[
+    pose({...HOLD, k:{t:[104,150], bend:-1}, l:{t:[100,150], bend:-1}}),
+    pose({...HOLD, p:[94,104], t:14, k:{t:[104,150], bend:-1}, l:{t:[100,150], bend:-1}})]},
+  "Toe raises": {dur:2, chair:[124,127], feet:true, frames:[
+    pose({...HOLD, fk:90, fl:90}),
+    pose({...HOLD, p:[98,92], fk:140, fl:140})]},
+  "Standing hamstring curls": {dur:2.6, chair:[124,127], frames:[
+    pose(HOLD),
+    pose({...HOLD, k:[-6,-100]})]},
+  "Standing side leg raises": {dur:2.6, front:true, box:[52,86,8,64], frames:[
+    pose({b:{t:[60,88], bend:1}}),
+    pose({t:-4, b:{t:[60,88], bend:1}, k:[30,30]})]},
+  "One-leg stand": {dur:4, peak:0, chair:[124,127], frames:[
+    pose({...HOLD, k:[-4,-58]}),
+    pose({...HOLD, t:2, k:[-4,-62]})]},
+  "Heel-to-toe walk": {dur:2, feet:true, frames:[
+    pose({a:[40,70], b:[-40,-20], k:{t:[104,150], bend:-1}, l:{t:[94,150], bend:-1}}),
+    pose({p:[100,91], a:[-40,-20], b:[40,70], k:{t:[94,150], bend:-1}, l:{t:[104,150], bend:-1}})]},
+  "Standing back extension": {dur:4, frames:[
+    pose({a:{r:[-8,-4], from:"P", bend:1}, b:{r:[-9,-5], from:"P", bend:1}}),
+    pose({t:-14, tilt:-6, a:{r:[-8,-4], from:"P", bend:1}, b:{r:[-9,-5], from:"P", bend:1}})]},
+  "Pelvic tilts": {dur:3, mat:true, focus:[3,2], frames:[
+    pose({...ONBACK, k:{t:[140,150], bend:-1}, l:{t:[136,150], bend:-1}, fr:2.5}),
+    pose({...ONBACK, p:[104,142], t:-93, k:{t:[140,150], bend:-1}, l:{t:[136,150], bend:-1}, fr:6})]},
+  "Knee to chest": {dur:4, mat:true, frames:[
+    pose({...ONBACK, k:{t:[140,150], bend:-1}, l:{t:[136,150], bend:-1}}),
+    pose({...ONBACK, a:{t:[90,113], bend:1}, b:{t:[88,111], bend:1}, k:[215,120], l:{t:[136,150], bend:-1}})]},
+  "Heel slides": {dur:3.2, mat:true, frames:[
+    pose({...ONBACK, k:[90,90], l:{t:[136,150], bend:-1}}),
+    pose({...ONBACK, k:{t:[128,146], bend:-1}, l:{t:[136,150], bend:-1}})]},
+  "Kegel holds": {dur:10, chair:[66,127], focus:[4,3], frames:[
+    pose({...SEAT, fr:3}),
+    pose({...SEAT, fr:9}),
+    pose({...SEAT, fr:9}),
+    pose({...SEAT, fr:9}),
+    pose({...SEAT, fr:9}),
+    pose({...SEAT, fr:9}),
+    pose({...SEAT, fr:3}),
+    pose({...SEAT, fr:3}),
+    pose({...SEAT, fr:3}),
+    pose({...SEAT, fr:3})]},
+  "Kegel quick squeezes": {dur:1.2, chair:[66,127], focus:[4,3], frames:[
+    pose({...SEAT, fr:3}),
+    pose({...SEAT, fr:9})]},
   "Rest": {dur:4, frames:[
     pose({a:{r:[7,-3], from:"P", bend:-1}, b:{r:[3,-3], from:"P", bend:-1}}),
     pose({p:[100,91], a:{r:[7,-3], from:"P", bend:-1}, b:{r:[3,-3], from:"P", bend:-1}})]},
@@ -1392,7 +1523,8 @@ function ik(S, T, L1, L2, bend){
 const down = (o, deg, len) => [o[0] + Math.sin(deg * Math.PI / 180) * len, o[1] + Math.cos(deg * Math.PI / 180) * len];
 const up = (o, deg, len) => [o[0] + Math.sin(deg * Math.PI / 180) * len, o[1] - Math.cos(deg * Math.PI / 180) * len];
 function rig(f, front){
-  const P = f.p, N = up(P, f.t, FIG.torso), H = up(N, f.t + (f.tilt || 0), FIG.neck);
+  const P = f.p, N = up(P, f.t, FIG.torso), H0 = up(N, f.t + (f.tilt || 0), FIG.neck);
+  const H = f.ho ? [H0[0] + f.ho[0], H0[1] + f.ho[1]] : H0;   // ho moves the head (chin tucks)
   // Facing the viewer: shoulders and hips sit either side of the spine, even when leaning
   const ux = (N[0] - P[0]) / FIG.torso, uy = (N[1] - P[1]) / FIG.torso;
   const side = (o, w, d) => [o[0] - uy * w - ux * d, o[1] + ux * w - uy * d];
@@ -1406,7 +1538,7 @@ function rig(f, front){
   };
   const [aE, aH] = limb(f.a, sA, FIG.arm, FIG.fore), [bE, bH] = limb(f.b, sB, FIG.arm, FIG.fore);
   const [aK, aF] = limb(f.k, hA, FIG.thigh, FIG.shin), [bK, bF] = limb(f.l, hB, FIG.thigh, FIG.shin);
-  return {N, P, H, sA, sB, hA, hB, aE, aH, bE, bH, aK, aF, bK, bF, rope:f.rope};
+  return {N, P, H, sA, sB, hA, hB, aE, aH, bE, bH, aK, aF, bK, bF, rope:f.rope, fk:f.fk, fl:f.fl};
 }
 const pt = q => `${r1f(q[0])} ${r1f(q[1])}`;
 const reduceMotion = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -1439,23 +1571,35 @@ function drawFigure(name, {animate = true, cls = "", frame = null} = {}){
     bell = `<g class="kb" fill="#e8873a" stroke="#e8873a" stroke-width="0" transform="translate(${tr})">${moving ? `<animateTransform attributeName="transform" type="translate" dur="${m.dur}s" repeatCount="indefinite" calcMode="spline" keyTimes="${kt}" keySplines="${ks}" values="${[...spots, spots[0]].join(";")}"/>` : ""}<path d="M-5.5 -4 C-7 -15 7 -15 5.5 -4" fill="none" stroke-width="3.2"/><circle r="8.5"/></g>`;
   }
   const arm = s => g => `M${pt(g["s" + s])}L${pt(g[s.toLowerCase() + "E"])}L${pt(g[s.toLowerCase() + "H"])}`;
-  // feet:true draws feet, so you can see the heels lift (toes stay on the floor)
-  const toe = F => { const dy = Math.max(0, FIG.floor - F[1]); return dy >= 9 ? [F[0], F[1] + 9] : [F[0] + Math.sqrt(81 - dy * dy), FIG.floor]; };
-  const leg = (h, k, f) => g => `M${pt(g[h])}L${pt(g[k])}L${pt(g[f])}${m.feet ? `L${pt(toe(g[f]))}` : ""}`;
+  // feet:true draws feet, so you can see the heels lift (toes stay on the floor).
+  // fk / fl in a pose point the near / far foot at an angle instead (ankle pumps, toe raises).
+  const toe = (F, a) => {
+    if(a != null) return [F[0] + Math.sin(a * Math.PI / 180) * 9, F[1] + Math.cos(a * Math.PI / 180) * 9];
+    const dy = Math.max(0, FIG.floor - F[1]); return dy >= 9 ? [F[0], F[1] + 9] : [F[0] + Math.sqrt(81 - dy * dy), FIG.floor];
+  };
+  const leg = (h, k, f, fa) => g => `M${pt(g[h])}L${pt(g[k])}L${pt(g[f])}${m.feet ? `L${pt(toe(g[f], g[fa]))}` : ""}`;
   const ground = m.mat ? `<rect class="mat" x="24" y="147" width="152" height="6" rx="3"/>` : `<path class="floor" d="M36 150.5H164"/>`;
   const wall = (m.wall ? `<rect class="wall" x="${m.wall}" y="18" width="7" height="132" rx="2"/>` : "")
     + (m.box ? `<rect class="wall" x="${m.box[0]}" y="${m.box[1]}" width="${m.box[2]}" height="${m.box[3]}" rx="3"/>` : "")
-    + (m.bar ? `<path class="bar" d="M${m.bar[0]} ${m.bar[2]}H${m.bar[1]}"/>` : "");
+    + (m.bar ? `<path class="bar" d="M${m.bar[0]} ${m.bar[2]}H${m.bar[1]}"/>` : "")
+    + (m.chair ? `<path class="chair" d="M${m.chair[0]} ${m.chair[1]}h36M${m.chair[0] + 3} ${m.chair[1]}V150M${m.chair[0] + 33} ${m.chair[1]}V150M${m.chair[0]} ${m.chair[1]}v-40"/>` : "");
+  // focus:[dx,dy] draws a dot that grows and shrinks (radius fr in each pose) where the work happens
+  let focus = "";
+  if(m.focus){
+    const at = g => [r1f(g.P[0] + m.focus[0]), r1f(g.P[1] + m.focus[1])], rs = m.frames.map(f => f.fr ?? 3);
+    if(!moving){ const c = at(pick); focus = `<circle class="focus" cx="${c[0]}" cy="${c[1]}" r="${rs[pi]}"/>`; }
+    else { const c = at(G[0]); focus = `<circle class="focus" cx="${c[0]}" cy="${c[1]}" r="${rs[0]}">${anim("r", rs)}${anim("cx", G.map(g => at(g)[0]))}${anim("cy", G.map(g => at(g)[1]))}</circle>`; }
+  }
   const rope = m.rope ? path(g => `M${pt(g.aH)}Q100 ${g.rope} ${pt(g.bH)}`, 'class="rope" stroke-width="2.2"') : "";
   const far = m.front ? "" : ` class="far"`;
   return `<svg class="fig ${cls}" viewBox="0 -18 200 178" aria-hidden="true">${ground}${wall}
     <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${rope}
-      <g${far} stroke-width="9">${path(arm("B"), "")}${path(leg("hB", "bK", "bF"), "")}</g>
+      <g${far} stroke-width="9">${path(arm("B"), "")}${path(leg("hB", "bK", "bF", "fl"), "")}</g>
       ${m.bell === "ab" && m.bz !== "front" ? bell : ""}
       ${path(g => `M${pt(g.P)}L${pt(g.N)}`, 'stroke-width="13"')}
-      <g stroke-width="9.5">${path(leg("hA", "aK", "aF"), "")}</g>${m.bz === "front" ? bell : ""}<g stroke-width="9.5">${path(arm("A"), "")}</g>
+      <g stroke-width="9.5">${path(leg("hA", "aK", "aF", "fk"), "")}</g>${m.bz === "front" ? bell : ""}<g stroke-width="9.5">${path(arm("A"), "")}</g>
     </g>
-    <g fill="currentColor">${head}</g>${m.bell === "a" ? bell : ""}</svg>`;
+    <g fill="currentColor">${head}</g>${m.bell === "a" ? bell : ""}${focus}</svg>`;
 }
 return {figureSVG, MOVES};
 })();
@@ -1992,7 +2136,11 @@ const DIAL_C = 2*Math.PI*90;
 const SWITCH_CUE = {"Halo":"Switch direction.", "Bent-over row":"Switch arms.", "Overhead press":"Switch arms.", "Suitcase march":"Switch hands.", "Side-lying leg raises":"Switch sides.",
   "Single-leg glute bridge":"Switch legs.", "Donkey kicks":"Switch legs.", "Step-ups":"Switch legs.", "Arm circles":"Switch direction.", "Side plank":"Switch sides.",
   "Shoulder stretch":"Switch arms.", "Triceps stretch":"Switch arms.", "Hamstring stretch":"Switch legs.", "Quad stretch":"Switch legs.", "Hip flexor stretch":"Switch sides.",
-  "Calf stretch":"Switch legs.", "Leg swings":"Switch legs.", "Kettlebell floor press":"Switch arms.", "Kettlebell curl":"Switch arms."};
+  "Calf stretch":"Switch legs.", "Leg swings":"Switch legs.", "Kettlebell floor press":"Switch arms.", "Kettlebell curl":"Switch arms.",
+  "Seated knee extensions":"Switch legs.", "Ankle pumps":"Switch feet.", "Seated hamstring stretch":"Switch legs.", "Standing hamstring curls":"Switch legs.",
+  "Standing side leg raises":"Switch legs.", "One-leg stand":"Switch legs.", "Knee to chest":"Switch legs.", "Heel slides":"Switch legs."};
+// Moves done to a beat: [seconds per phrase, what the coach says in turn]. The picture keeps the same beat.
+const RHYTHM = {"Kegel holds":[5, ["Squeeze and hold.", "Relax."]]};
 // Keeps the screen awake during a workout, and all the time the app is open if "Keep the screen on" is set.
 // The phone drops the lock whenever the app is hidden, so it's asked for again when the app comes back.
 let wakeChain = Promise.resolve();
@@ -2067,10 +2215,10 @@ function beginTimer(){
 function coachStep(first){
   if(!T) return;
   const s = T.steps[T.i], nx = T.steps[T.i+1];
-  say(s.rest ? `Rest.${nx ? ` Next up: ${nx.name}.` : ""}` : `${first ? "Let's go. " : ""}${s.name}, ${durSpeech(s.secs)}.`, "coach");
+  say(s.rest ? `Rest.${nx ? ` Next up: ${nx.name}.` : ""}` : `${first ? "Let's go. " : ""}${s.name}, ${durSpeech(s.secs)}.${RHYTHM[s.name] ? " " + RHYTHM[s.name][1][0] : ""}`, "coach");
 }
 function advance(){
-  T.i++; T.half = false;
+  T.i++; T.half = false; T.rk = 0;
   if(T.i >= T.steps.length){ finishWorkout(); return false; }
   beep(940,.25); buzz(300); coachStep();
   return true;
@@ -2095,6 +2243,8 @@ function tick(){
       T.half = true;
       if(sw){ say(sw, "coach"); beep(880,.12); buzz(150); } else say("Halfway there.", "coach");
     }
+    const rh = RHYTHM[s.name];
+    if(rh){ const k = Math.floor((s.secs - left) / rh[0]); if(k > 0 && k !== T.rk){ T.rk = k; say(rh[1][k % rh[1].length], "coach"); } }
   }
   renderTimer();
 }
@@ -2144,7 +2294,8 @@ function renderTimer(){
   $("#tBar").style.width = (doneSecs/T.total*100).toFixed(2) + "%";
   setText("#tPhase", T.paused ? "Paused" : s.kind);
   setText("#tEx", s.name);
-  $("#tEx").classList.toggle("long", s.name.length > 16);
+  $("#tEx").classList.toggle("long", s.name.length > 16 && s.name.length <= 21);
+  $("#tEx").classList.toggle("xlong", s.name.length > 21);
   setText("#tCue", CUES[s.name] || "");
   const art = s.rest && nx ? nx.name : s.name, artKey = art + (s.rest ? "|next" : "");
   if(T.art !== artKey){ T.art = artKey; $("#tArt").innerHTML = figureSVG(art) + (s.rest && nx ? "<small>Up next</small>" : ""); }
@@ -2731,7 +2882,7 @@ const HELP = [
   ["Water", ["Add a glass of water", "I drank 3 glasses", "Remove a glass of water"]],
   ["Food", ["I had 2 rotis and daal", "Kellogg's Special K with a cup of milk", "Add half a cup of rice", "Chicken shawarma 450 calories", "Remove the last food"]],
   ["Reps", ["Add 20 squats", "Switch to push-ups", "One more", "Set the target to 30", "Reset the counter"]],
-  ["Workouts", ["Start today's workout", "Start HIIT", "Start the kettlebell workout", "Start the stretch routine", "Start side plank", "How do I do a burpee?", "What is a dead bug?", "Show me the exercises", "During a workout: pause, resume, skip, finish", "I walked for 30 minutes"]],
+  ["Workouts", ["Start today's workout", "Start HIIT", "Start the kettlebell workout", "Start the stretch routine", "Start the chair exercises", "Start kegels", "Start side plank", "How do I do a burpee?", "What is a dead bug?", "Show me the exercises", "During a workout: pause, resume, skip, finish", "I walked for 30 minutes"]],
   ["Weight", ["My weight is 78.5", "I weigh 172 pounds", "Set my goal weight to 65"]],
   ["Questions", ["How am I doing?", "How many calories are left?", "What's my streak?"]],
   ["Pro", ["What's for lunch?", "Log my lunch", "How much protein have I had?", "Show my grocery list"]],
@@ -2838,55 +2989,137 @@ function handleHeard(alts){
 }
 
 /* ---------- voice: hands-free (keeps listening during reps or a workout) ---------- */
+// iPhone and iPad (Safari) stop sending results after the first phrase, and go deaf once the app speaks,
+// without any error. So hands-free listens in fresh sessions: a new one after every command, after the
+// coach finishes talking, and whenever it has been quiet for a while. If the phone won't restart the mic
+// without a tap, the timer says so and one tap on the mic carries on.
+const APPLE_SR = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)) || (/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|FxiOS|Edg|Android/.test(navigator.userAgent));
 function updateHandsUI(){
+  const tap = !!hands && hands.needTap;
   const cb = $("#hfCounter");
-  if(cb){ const a = !!hands && hands.mode === "counter"; cb.setAttribute("aria-pressed", a); $("#hfCounterState").textContent = a ? "On" : "Off"; }
+  if(cb){
+    const a = !!hands && hands.mode === "counter";
+    cb.setAttribute("aria-pressed", a); cb.classList.toggle("attn", a && tap);
+    setText("#hfCounterState", !a ? "Off" : tap ? "Tap to listen" : "On");
+  }
   const tb = $("#tHandsBtn");
-  if(tb){ const a = !!hands && hands.mode === "timer"; tb.setAttribute("aria-pressed", a); const l = $("#tHf"); if(l) l.hidden = !a; }
+  if(tb){
+    const a = !!hands && hands.mode === "timer";
+    tb.setAttribute("aria-pressed", a); tb.classList.toggle("attn", a && tap);
+    tb.setAttribute("aria-label", a && tap ? "Tap to keep listening" : "Hands-free voice control");
+    const l = $("#tHf");
+    if(l){
+      l.hidden = !a; l.classList.toggle("warn", a && tap);
+      if(a) setText("#tHf", tap ? "Voice paused. Tap the mic to keep listening." : hands.heard ? `Heard “${hands.heard}”.` : "Listening: say “pause”, “resume”, “skip” or “finish”.");
+    }
+  }
   setMicState();
 }
 function startHandsFree(mode){
   if(!SR){ toast("Hands-free needs a browser with voice support, like Safari or Chrome.", {ms:4000}); return; }
   stopRec(); stopHandsFree();
   ensureAudio(); unlockSpeech();
-  hands = {mode, on:true, seen:{}, lastNum: mode === "counter" ? activeCounter().count : 0, rec:null};
+  hands = {mode, on:true, seen:{}, lastNum: mode === "counter" ? activeCounter().count : 0, rec:null, hold:false, needTap:false, heard:"", fails:0, lastEvent:Date.now()};
   handsStarts = [];
-  handsLoop();
+  handsLoop(true);
+  hands.dog = setInterval(handsWatch, 2000);
   updateHandsUI();
   toast(mode === "counter" ? "Listening. Count out loud, or say “rep”. Say “stop” when done." : "Listening. Say “pause”, “resume”, “skip” or “finish”.", {ms:3500});
 }
-function handsLoop(){
-  if(!hands || !hands.on) return;
+function handsDrop(){   // let go of the current listening session
+  if(!hands || !hands.rec) return;
+  const r = hands.rec; hands.rec = null;
+  r.onresult = r.onerror = r.onend = r.onstart = null;
+  try{ r.abort(); }catch(e){}
+}
+function handsLoop(byTap){
+  if(!hands || !hands.on || hands.hold || hands.needTap) return;
+  clearTimeout(hands.rt); handsDrop();
   const now = Date.now();
   handsStarts = handsStarts.filter(x => now - x < 15000); handsStarts.push(now);
-  if(handsStarts.length > 10){ stopHandsFree(); toast("Hands-free stopped: the mic kept cutting out.", {ms:4000}); return; }
+  if(handsStarts.length > 12){ handsNeedTap(); return; }
   const r = new SR();
   r.lang = speechLang(); r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
-  r.onresult = onHandsResult;
-  r.onerror = e => { if(["not-allowed","service-not-allowed","audio-capture"].includes(e.error)){ stopHandsFree(); toast(voiceErrorText(e.error), {ms:5000}); } };
-  r.onend = () => { if(hands && hands.on && hands.rec === r){ hands.seen = {}; setTimeout(handsLoop, 250); } };
-  hands.rec = r;
-  try{ r.start(); }catch(e){ setTimeout(handsLoop, 800); }
+  r.onstart = () => { if(hands && hands.rec === r){ hands.lastEvent = Date.now(); hands.fails = 0; } };
+  r.onresult = e => { if(hands && hands.rec === r){ hands.lastEvent = Date.now(); onHandsResult(e); } };
+  r.onerror = e => {
+    if(!hands || hands.rec !== r) return;
+    if(["not-allowed","service-not-allowed"].includes(e.error)){
+      if(byTap){ stopHandsFree(); toast(voiceErrorText(e.error), {ms:5000}); }
+      else handsNeedTap();   // the phone wants a tap before the mic can start again
+    } else if(e.error === "audio-capture"){ stopHandsFree(); toast(voiceErrorText(e.error), {ms:5000}); }
+  };
+  r.onend = () => { if(hands && hands.on && hands.rec === r){ hands.rec = null; hands.seen = {}; handsRestart(250); } };
+  hands.rec = r; hands.seen = {}; hands.lastEvent = now;
+  try{ r.start(); }
+  catch(e){ hands.rec = null; if(++hands.fails >= 3) handsNeedTap(); else handsRestart(800); }
+}
+// Drop the current session and listen again with a fresh one shortly
+function handsRestart(ms = 300){
+  if(!hands || !hands.on) return;
+  handsDrop(); clearTimeout(hands.rt);
+  hands.rt = setTimeout(() => handsLoop(false), ms);
+}
+// The app is about to speak: stop listening until it has finished (and never hear our own "Next up")
+function handsHold(utt, maxMs){
+  if(!hands || !hands.on) return;
+  hands.hold = true; hands.utt = utt;
+  clearTimeout(hands.rt); handsDrop();
+  clearTimeout(hands.holdT); hands.holdT = setTimeout(() => handsRelease(utt), maxMs);
+}
+function handsRelease(utt){
+  if(!hands || !hands.hold || (utt && hands.utt !== utt)) return;
+  hands.hold = false; hands.utt = null; clearTimeout(hands.holdT);
+  handsRestart(350);
+}
+function handsNeedTap(){
+  if(!hands) return;
+  hands.needTap = true; clearTimeout(hands.rt); handsDrop();
+  updateHandsUI();
+}
+function handsResume(){   // called from a tap, so the phone lets the mic start
+  if(!hands) return;
+  hands.needTap = false; hands.hold = false; hands.fails = 0; handsStarts = [];
+  handsLoop(true); updateHandsUI();
+}
+// A session that has heard nothing for a while may be stuck: start a fresh one
+function handsWatch(){
+  if(!hands || !hands.on || hands.hold || hands.needTap) return;
+  if(Date.now() - hands.lastEvent > (APPLE_SR ? 10000 : 30000)) handsRestart(150);
 }
 function stopHandsFree(){
   if(!hands) return;
+  handsDrop();
   const h = hands; hands = null; h.on = false;
-  if(h.rec){ h.rec.onresult = h.rec.onerror = h.rec.onend = null; try{ h.rec.abort(); }catch(e){} }
+  clearTimeout(h.rt); clearTimeout(h.holdT); clearTimeout(h.heardT); clearInterval(h.dog);
+  updateHandsUI();
+}
+function handsHeard(w){
+  if(!hands) return;
+  hands.heard = w; clearTimeout(hands.heardT);
+  hands.heardT = setTimeout(() => { if(hands){ hands.heard = ""; updateHandsUI(); } }, 2500);
   updateHandsUI();
 }
 function onHandsResult(e){
   if(!hands) return;
   const muted = Date.now() < ttsUntil;   // don't react to the app's own voice
-  for(let i = e.resultIndex; i < e.results.length; i++){
-    const toks = normalize(e.results[i][0].transcript).split(" ").filter(Boolean);
+  let fin = false, acted = false;
+  for(let i = e.resultIndex; i < e.results.length && !acted; i++){
+    const res = e.results[i]; if(res.isFinal) fin = true;
+    const toks = normalize(res[0].transcript).split(" ").filter(Boolean);
     const prev = hands.seen[i] || 0;
     hands.seen[i] = Math.max(prev, toks.length);
     if(muted) continue;
     for(const w of toks.slice(prev)){
       if(!hands) return;
-      if(hands.mode === "counter") handsCount(w); else handsTimer(w);
+      if(hands.mode === "counter") handsCount(w);
+      else if(handsTimer(w)){ acted = true; break; }
     }
   }
+  if(!hands || !hands.on) return;
+  // after a command, and on iPhone after every phrase, listen again with a fresh session
+  if(acted) handsRestart(300);
+  else if(fin && APPLE_SR) handsRestart(200);
 }
 function handsCount(w){
   if(/^\d+$/.test(w)){
@@ -2904,12 +3137,21 @@ function handsCount(w){
   if(w === "reset"){ resetCounter(activeCounter()); return; }
   if(w === "stop"){ stopHandsFree(); toast("Hands-free off."); }
 }
+// Returns true when the word was a command that did something
 function handsTimer(w){
-  if(!T) return;
-  if(/^(pause|wait|hold|stop)$/.test(w)){ if(!T.paused && !T.waiting){ togglePause(); say("Paused.", "coach"); } }
-  else if(/^(resume|continue|go|play|unpause)$/.test(w)){ if(T.waiting) beginTimer(); else if(T.paused){ togglePause(); say("Go.", "coach"); } }
-  else if(/^(skip|next)$/.test(w)) skipStep();
-  else if(/^(finish|quit)$/.test(w)) finishWorkout();
+  if(!T) return false;
+  if(/^(pause|paused|pose|paws|wait|hold|stop)$/.test(w)){
+    if(T.paused || T.waiting) return false;
+    handsHeard("pause"); togglePause(); say("Paused.", "coach"); return true;
+  }
+  if(/^(resume|resumed|continue|go|play|unpause|start)$/.test(w)){
+    if(T.waiting){ handsHeard("start"); beginTimer(); return true; }
+    if(T.paused){ handsHeard("resume"); togglePause(); say("Go.", "coach"); return true; }
+    return false;
+  }
+  if(/^(skip|skipped|skips|next)$/.test(w)){ handsHeard("skip"); skipStep(); return true; }
+  if(/^(finish|finished|quit)$/.test(w)){ handsHeard("finish"); finishWorkout(); return true; }
+  return false;
 }
 
 /* ---------- understanding what people say (voice, typing, Siri) ---------- */
@@ -2994,8 +3236,8 @@ function howToCmd(t){
   if(!m) return null;
   const want = singular(squash(m[1]));
   const names = Object.keys(MOVES).filter(n => n !== "Rest");
-  const name = names.find(n => singular(squash(n)) === want)
-    || names.find(n => { const k = singular(squash(n)); return want.length >= 4 && (k.includes(want) || want.includes(k)); })
+  const name = names.find(n => exKey(n) === want)
+    || names.find(n => { const k = exKey(n); return want.length >= 4 && (k.includes(want) || want.includes(k)); })
     || names.find(n => n.toLowerCase().split(/[^a-z]+/).some(w => w.length >= 3 && singular(w) === want));   // "dips" → Chair dips
   if(!name) return null;
   return {msg:`Here's how to do ${name.toLowerCase()}.`, next:() => moveSheet(name), quiet:true};
@@ -3132,6 +3374,10 @@ function waterCmd(t){
 }
 function matchPlan(t){
   if(/\b(kettlebell|kettlebells|kettle bell|kettle bells)\b/.test(t)) return planById(/\b(full body|2|two|second|harder|advanced|next)\b/.test(t) ? "bell2" : "kettlebell");
+  if(/\b(kegels?|pelvic floor|pelvic|bladder)\b/.test(t)) return planById("pelvic");
+  if(/\b(back care|back pain|bad back|sore back|stiff back|lower back|back exercises?|back stretch(es)?)\b/.test(t)) return planById("back");
+  if(/\b(balance|falls?|fall prevention|steady|steadiness)\b/.test(t)) return planById("balance");
+  if(/\b(chair|seated|sitting|seniors?|elderly|old age|older|old people|grandparents?|physio|physiotherapy)\b/.test(t)) return planById("chair");
   if(/\b(stretch|stretches|stretching|mobility|flexibility)\b/.test(t)) return planById("stretch");
   if(/\b(no jump|no jumping|without jumping|quiet|silent|apartment)\b/.test(t)) return planById("quiet");
   if(/\b(calisthenics?|pull ?ups? workout)\b/.test(t)) return planById("cali");
@@ -3148,14 +3394,16 @@ function matchPlan(t){
 }
 // The exercise a phrase names, if any (longest name wins: "side plank" over "plank").
 // Walks are left to the walking workout, and phrases with numbers are left to the rep counter.
+// Speech turns "one" into "1", so names are compared the same way ("one-leg stand" → "1legstand").
+const exKey = n => singular(squash(n.replace(/\bone\b/gi, "1")));
 function matchMove(t){
-  if(/\d/.test(t)) return null;
   const q = squash(t); let best = null, bk = "";
   for(const e of EXERCISES){
     if(/walk$/.test(e.name)) continue;
-    const k = singular(squash(e.name));
+    const k = exKey(e.name);
     if(k.length >= 4 && q.includes(k) && k.length > bk.length){ best = e.name; bk = k; }
   }
+  if(best && /\d/.test(q.replace(bk, ""))) return null;   // "do 20 burpees" is for the rep counter
   return best;
 }
 function startCmd(t, src){
@@ -3200,7 +3448,7 @@ function findCounter(t){
   for(const c of S.counters){ const st = singular(squash(c.name)); if(st.length >= 3 && tq.includes(st) && (!best || st.length > best.st.length)) best = {c, st}; }
   return best && best.c;
 }
-const EXERCISE_WORDS = /\b(sumo squats?|goblet squats?|side lunges?|reverse lunges?|knee push ?ups?|incline push ?ups?|chair dips|bicycle crunch(es)?|reverse crunch(es)?|dead bugs?|bird dogs?|donkey kicks?|shoulder taps?|good mornings?|thrusters?|high pulls?|skaters?|inchworms?|supermans?|burpees?|planks?|sit ?ups?|situps?|crunch(es)?|push ?ups?|pushups?|press ?ups?|pull ?ups?|pullups?|chin ?ups?|squats?|lunges?|jumping jacks?|star jumps?|mountain climbers?|dips|deadlifts?|curls|bridges|step ?ups?|high knees|leg raises|russian twists|calf raises|kettlebell swings|jump squats|tuck jumps|flutter kicks|tasbeeh|tasbih|dhikr|zikr)\b/;
+const EXERCISE_WORDS = /\b(kegels?|sit to stands?|heel slides?|chin tucks?|pelvic tilts?|toe raises?|mini squats?|shoulder squeezes?|knee extensions?|sumo squats?|goblet squats?|side lunges?|reverse lunges?|knee push ?ups?|incline push ?ups?|chair dips|bicycle crunch(es)?|reverse crunch(es)?|dead bugs?|bird dogs?|donkey kicks?|shoulder taps?|good mornings?|thrusters?|high pulls?|skaters?|inchworms?|supermans?|burpees?|planks?|sit ?ups?|situps?|crunch(es)?|push ?ups?|pushups?|press ?ups?|pull ?ups?|pullups?|chin ?ups?|squats?|lunges?|jumping jacks?|star jumps?|mountain climbers?|dips|deadlifts?|curls|bridges|step ?ups?|high knees|leg raises|russian twists|calf raises|kettlebell swings|jump squats|tuck jumps|flutter kicks|tasbeeh|tasbih|dhikr|zikr)\b/;
 function newCounterName(w){
   w = w.trim();
   const name = /s$/.test(w) || /^(tasbeeh|tasbih|dhikr|zikr)$/.test(w) ? w : /(ch|sh|x)$/.test(w) ? w + "es" : w + "s";
@@ -3446,7 +3694,7 @@ document.addEventListener("click", e => {
     case "editCounter": counterSheet(true); break;
     case "presetTarget": $("#cTarget").value = el.dataset.v; el.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", b===el)); break;
     case "delCounter": { const gone = activeCounter(); S.counters = S.counters.filter(c=>c.id!==gone.id); S.active = S.counters[0].id; save(); closeSheet(); renderCounter(); toast(`Deleted ${gone.name}`); break; }
-    case "handsCounter": if(hands && hands.mode === "counter"){ stopHandsFree(); toast("Hands-free off."); } else startHandsFree("counter"); break;
+    case "handsCounter": if(hands && hands.mode === "counter"){ if(hands.needTap) handsResume(); else { stopHandsFree(); toast("Hands-free off."); } } else startHandsFree("counter"); break;
     case "water": { const n = +el.dataset.n; setWater(day().water === n ? n-1 : n); if(day().water === CONFIG.waterGoal) toast("Water goal reached!"); renderToday(); renderHeader(); break; }
     case "waterPlus": { withUndo(() => setWater(day().water + 1)); const w = day().water; renderToday(); renderHeader(); toast(w === CONFIG.waterGoal ? "Water goal reached!" : `${w} of ${CONFIG.waterGoal} glasses`, {undo:true}); break; }
     case "waterMinus": setWater(day().water - 1); renderToday(); renderHeader(); break;
@@ -3458,7 +3706,7 @@ document.addEventListener("click", e => {
     case "tSkip": skipStep(); break;
     case "tEnd": finishWorkout(); break;
     case "tCoach": S.settings.coach = !S.settings.coach; save(); if(S.settings.coach){ unlockSpeech(); say("Voice coach on.", "coach"); } else if(canSpeak) speechSynthesis.cancel(); renderTimer(); break;
-    case "tHands": if(hands && hands.mode === "timer") stopHandsFree(); else startHandsFree("timer"); break;
+    case "tHands": if(hands && hands.mode === "timer"){ if(hands.needTap) handsResume(); else stopHandsFree(); } else startHandsFree("timer"); break;
     case "delWorkout": { const d = day(), i = +el.dataset.i, w = d.workouts[i]; if(!w) break; withUndo(() => { d.workouts.splice(i,1); save(); }); renderAll(); toast(`Removed ${w.name}`, {undo:true}); break; }
     case "addWorkout": activitySheet(); break;
     case "quickFood": { const f = FOODS[+el.dataset.i]; if(!f) break; withUndo(() => addFood(f.name, f.kcal, false, macrosOf(f))); renderFood(); renderToday(); renderHeader(); toast(`Added ${f.name} · ${leftLine()}`, {undo:true}); break; }

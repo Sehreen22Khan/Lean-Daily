@@ -1,6 +1,6 @@
 # Lean Daily
 
-A phone-first web app for losing weight: a daily calorie target, food log, water, 13 home workouts and 78 exercises with a timer, voice coach and moving pictures of every move, and a big tap counter for reps. You can talk to it, and Siri can use it. Everything is stored on the phone. No account, no server.
+A phone-first web app for losing weight: a daily calorie target, food log, water, 17 home workouts and 98 exercises with a timer, voice coach and moving pictures of every move, and a big tap counter for reps. You can talk to it, and Siri can use it. Everything is stored on the phone. No account, no server.
 
 Live site: https://sehreen22khan.github.io/Lean-Daily/
 
@@ -14,6 +14,7 @@ Tap the green mic and talk normally. For example:
 - "Start today's workout". During a workout: "pause", "resume", "skip", "finish"
 - "Start the kettlebell workout" (one kettlebell, about 23 minutes; the coach tells you when to switch arms)
 - "Start the stretch routine", "Start the core workout", "Start calisthenics"
+- "Start the chair exercises", "Start the balance workout", "Start exercises for back pain", "Start kegels"
 - "Start side plank", "Start kettlebell swings" (a quick set of one exercise)
 - "How do I do a burpee?", "What is a dead bug?", "Show me goblet squats" (opens a moving picture of the move and a tip)
 - "Show me the exercises" (opens the exercise library)
@@ -22,7 +23,9 @@ Tap the green mic and talk normally. For example:
 - "How am I doing?", "How many calories are left?"
 - "Undo"
 
-On the counter, turn on **Count out loud** and count your reps out loud. In a workout, the mic button at the top lets you say "pause" or "skip" without touching the phone.
+On the counter, turn on **Count out loud** and count your reps out loud. In a workout, the mic button at the top lets you say "pause", "resume", "skip" or "finish" without touching the phone. The line under the clock shows what it heard.
+
+iPhone and iPad stop listening after each phrase and whenever the app speaks, so hands-free starts a fresh listening session after every command, after the coach talks, and when things go quiet. If the phone ever refuses to restart the mic on its own, the mic button pulses and the screen says **Tap the mic to keep listening**. One tap carries on.
 
 If a browser can't do speech, the mic sheet has a text box. The phone keyboard's own dictation mic works there too.
 
@@ -46,11 +49,17 @@ The Workouts tab has two parts.
 | Kettlebell Strength | Medium | 23 min | 1 kettlebell |
 | Kettlebell Full Body | Hard | 24 min | 1 kettlebell |
 | Stretch & Mobility | Easy | 10 min | nothing |
+| Chair Exercises | Easy | 14 min | a sturdy chair (good for older adults) |
+| Balance & Strength | Easy | 19 min | a sturdy chair (falls prevention) |
+| Back Care | Easy | 8 min | a mat or bed |
+| Pelvic Floor (Kegels) | Easy | 6 min | nothing; try it 3 times a day |
 | Brisk Walk 30 | Easy | 30 min | somewhere to walk |
 
-**Exercises** is a library of 78 moves in six groups: cardio, legs and glutes, upper body, core, stretches and kettlebell. Search it or pick a group. Tap any exercise to see a large moving picture, a form tip, what you need, and which workouts use it. From there you can start a quick set of just that exercise (for example 3 × 40 seconds with rests), or tap **Count reps** to count it on the counter.
+**Exercises** is a library of 98 moves in seven groups: cardio, legs and glutes, upper body, core, stretches, seniors and physio, and kettlebell. Search it or pick a group. Tap any exercise to see a large moving picture, a form tip, what you need, and which workouts use it. From there you can start a quick set of just that exercise (for example 3 × 40 seconds with rests), or tap **Count reps** to count it on the counter.
 
 The stretches are everyday stretches. There's no yoga or sun salutation, and no poses that resemble sajdah.
+
+**Seniors & physio** has the gentle exercises physiotherapists commonly give older adults: chair exercises (sit to stand, seated marching, knee extensions, ankle pumps), balance work with a chair for support (one-leg stand, heel-to-toe walk, toe raises, mini squats), back care lying down (pelvic tilts, knee to chest, heel slides) and posture (chin tucks, shoulder squeezes). It also has **Kegel** exercises for the pelvic floor. During Kegel holds a dot on the picture grows and shrinks to pace you, and the coach says "squeeze and hold" and "relax" every 5 seconds. The tips include safety notes. They're general guidance, not a replacement for a physiotherapist.
 
 Every move has a small moving figure. During a workout the timer shows the current move, and during rests it shows the next one. If the phone has Reduce Motion turned on, the figures stand still.
 
