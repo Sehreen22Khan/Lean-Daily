@@ -1,6 +1,6 @@
 # Lean Daily
 
-A phone-first web app for losing weight: a daily calorie target, food log, water, 17 home workouts and 98 exercises with a timer, voice coach and moving pictures of every move, and a big tap counter for reps. You can talk to it, and Siri can use it. Everything is stored on the phone. No account, no server.
+A phone-first web app for losing weight: a daily calorie target, food log, water, 21 home workouts, a workout builder and 100 exercises with a timer, voice coach and moving pictures of every move, and a big tap counter for reps. You can talk to it, and Siri can use it. Everything is stored on the phone. No account, no server.
 
 Live site: https://sehreen22khan.github.io/Lean-Daily/
 
@@ -15,6 +15,8 @@ Tap the green mic and talk normally. For example:
 - "Start the kettlebell workout" (one kettlebell, about 23 minutes; the coach tells you when to switch arms)
 - "Start the stretch routine", "Start the core workout", "Start calisthenics"
 - "Start the chair exercises", "Start the balance workout", "Start exercises for back pain", "Start kegels"
+- "Show me kettlebell workouts", "Show me chair and wall exercises", "Show me all workouts"
+- "Build a 30 minute workout with a kettlebell and a pull-up bar", "Make me a core workout", "Start my workout"
 - "Start side plank", "Start kettlebell swings" (a quick set of one exercise)
 - "How do I do a burpee?", "What is a dead bug?", "Show me goblet squats" (opens a moving picture of the move and a tip)
 - "Show me the exercises" (opens the exercise library)
@@ -53,9 +55,17 @@ The Workouts tab has two parts.
 | Balance & Strength | Easy | 19 min | a sturdy chair (falls prevention) |
 | Back Care | Easy | 8 min | a mat or bed |
 | Pelvic Floor (Kegels) | Easy | 6 min | nothing; try it 3 times a day |
+| Wall Workout | Easy | 14 min | a wall |
+| Stair Workout | Medium | 22 min | stairs or a sturdy step |
+| Pull-up Bar | Hard | 20 min | a pull-up bar |
+| Skipping Rope Cardio | Hard | 16 min | a skipping rope (or just hop) |
+
+**Equipment:** the Equipment card on the Workouts tab filters by what you have. Pick one or more (No equipment, Chair, Wall, Stairs, Doorframe, Pull-up bar, Kettlebell, Skipping rope) to see the workouts for any of them. Each card shows what it needs. The choice is remembered, and it filters the exercise library too.
+
+**Build a workout:** pick your equipment and what to work on (both allow several choices: full body, cardio, legs and glutes, upper body, core, or gentle), then a length (10 to 45 minutes) and a level. The app puts together a workout from the exercises you can do with that equipment, with a warm-up and cool-down. If you have a kettlebell, it uses it for about half the moves. Tap **Shuffle** for different moves, **Start** to begin, or **Save** to keep it under **My workouts**.
 | Brisk Walk 30 | Easy | 30 min | somewhere to walk |
 
-**Exercises** is a library of 98 moves in seven groups: cardio, legs and glutes, upper body, core, stretches, seniors and physio, and kettlebell. Search it or pick a group. Tap any exercise to see a large moving picture, a form tip, what you need, and which workouts use it. From there you can start a quick set of just that exercise (for example 3 × 40 seconds with rests), or tap **Count reps** to count it on the counter.
+**Exercises** is a library of 100 moves in seven groups: cardio, legs and glutes, upper body, core, stretches, seniors and physio, and kettlebell. Search it, or pick one or more groups and pieces of equipment (for example Core + Legs with a pull-up bar). Tap any exercise to see a large moving picture, a form tip, what you need, and which workouts use it. From there you can start a quick set of just that exercise (for example 3 × 40 seconds with rests), or tap **Count reps** to count it on the counter.
 
 The stretches are everyday stretches. There's no yoga or sun salutation, and no poses that resemble sajdah.
 

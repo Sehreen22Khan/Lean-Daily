@@ -512,6 +512,14 @@ textarea{min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:12p
 .exsec h3{font-size:15px;margin-top:4px}
 .mtile[hidden],.exsec[hidden]{display:none}
 .extags{display:flex;flex-wrap:wrap;gap:6px}
+.chiplabel{flex:0 0 auto;align-self:center;font-size:12.5px;font-weight:700;color:var(--muted);padding-right:2px}
+.kitchips.chips.wrap{justify-content:flex-start}
+.sechead{font-size:15px;font-weight:700;margin:6px 2px -4px}
+.bgrp{display:flex;flex-direction:column;gap:8px}
+.bgrp h3{font-size:14px;font-weight:700;color:var(--muted)}
+.bgrp .chips.wrap{justify-content:flex-start}
+.built{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.built .mtile{cursor:default}
 .tag.plain{background:var(--bg);color:var(--muted)}
 .movefig .fig{max-width:300px;margin:0 auto}
 .tmain{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"text art" "cue cue";align-items:center;column-gap:12px;row-gap:4px}
@@ -721,7 +729,7 @@ const DEFAULT_STATE = () => ({
     {id:"lunges",name:"Lunges",target:20,count:0}
   ],
   active:"squats",
-  settings:{vibrate:true,sound:true,theme:"system",voiceReplies:true,coach:true,hintDismissed:false,diet:"all",keepAwake:BIG_TOUCH},
+  settings:{vibrate:true,sound:true,theme:"system",voiceReplies:true,coach:true,hintDismissed:false,diet:"all",keepAwake:BIG_TOUCH,kit:[]},
   days:{},
   weights:[],
   myFoods:[],
@@ -743,6 +751,8 @@ function load(){
       if(!S.days || typeof S.days !== "object") S.days = {};
       if(!Array.isArray(S.weights)) S.weights = [];
       if(!Array.isArray(S.myFoods)) S.myFoods = [];
+      if(!Array.isArray(S.custom)) S.custom = [];
+      if(!Array.isArray(S.settings.kit)) S.settings.kit = [];
     } else S = d;
   }catch(e){ S = d; }
   const k = todayKey();
@@ -780,7 +790,7 @@ function fmtQ(q){ const w = Math.floor(q), f = Math.round((q - w)*4); if(f === 4
 const timeOf = t => new Date(t).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"});
 const durLabel = s => s >= 120 ? `${Math.round(s/60)} min` : `${s}s`;
 const durSpeech = s => s >= 120 ? `${Math.round(s/60)} minutes` : s === 60 ? "1 minute" : `${s} seconds`;
-function listJoin(a){ return a.length < 2 ? (a[0]||"") : a.slice(0,-1).join(", ") + " and " + a[a.length-1]; }
+function listJoin(a, w = "and"){ return a.length < 2 ? (a[0]||"") : a.slice(0,-1).join(", ") + ` ${w} ` + a[a.length-1]; }
 function setText(sel, v){ const el = $(sel); if(el && el.textContent !== v) el.textContent = v; }
 
 /* ---------- feedback: toast, sound, vibration, speech ---------- */
@@ -967,6 +977,8 @@ const CUES = {
   "Superman":"Lie face down and lift your arms, chest and legs a little off the floor. Hold for a breath, then lower.",
   "Doorframe rows":"Hold both sides of a sturdy doorframe, feet close to it, and lean back with straight arms. Pull your chest to the frame.",
   "Pull-ups":"Hang from the bar, pull until your chin is over it, then lower slowly. Too hard for now? Do doorframe rows instead.",
+  "Dead hang":"Hang from the bar with straight arms, shoulders pulled down away from your ears. Breathe and hold. Step off before your grip gives out.",
+  "Hanging knee raises":"Hang from the bar and slowly lift your knees toward your chest, then lower them with control. Don't swing.",
   "Arm circles":"Arms straight out to the sides. Make small circles, then bigger ones. Switch direction halfway.",
   "Side plank":"Lie on your side, prop up on your elbow or hand, and lift your hips into a straight line. Switch sides halfway.",
   "Bicycle crunches":"Hands behind your head. Bring one knee in as the other leg straightens, turning the opposite elbow toward it.",
@@ -1097,6 +1109,26 @@ const PLANS = [
    warm:[],rounds:2,rest:30,
    block:[["Kegel holds",100],["Kegel quick squeezes",20]],
    cool:[]},
+  {id:"wall",name:"Wall Workout",short:"Wall",level:"Easy",met:4,
+   desc:"Everything you need is a wall. Good for beginners and for small rooms.",
+   warm:[["March in place",60],["Leg swings",40]],rounds:3,rest:20,
+   block:[["Wall sit",40],["Wall push-ups",40],["Calf raises",30],["Standing side leg raises",40],["Glute bridges",40]],
+   cool:[["Calf stretch",60]]},
+  {id:"stairs",name:"Stair Workout",short:"Stairs",level:"Medium",met:6,gear:"stairs or a sturdy step",
+   desc:"Uses the bottom stair at home: step up, push up and dip. Hold the rail if you have one.",
+   warm:[["March in place",60],["Butt kicks",30]],rounds:3,rest:20,
+   block:[["Step-ups",45],["Incline push-ups",40],["Bodyweight squats",40],["Chair dips",30],["Calf raises",30],["High knees",30]],
+   cool:[["Calf stretch",60],["Quad stretch",60]]},
+  {id:"bar",name:"Pull-up Bar",short:"Bar",level:"Hard",met:6,
+   desc:"Builds grip, back and core. New to the bar? Start with dead hangs and do doorframe rows instead of pull-ups.",
+   warm:[["Arm circles",40],["Jumping jacks",60]],rounds:3,rest:30,
+   block:[["Dead hang",30],["Pull-ups",30],["Hanging knee raises",30],["Push-ups",40],["Bodyweight squats",40]],
+   cool:[["Chest opener",40],["Triceps stretch",60]]},
+  {id:"rope",name:"Skipping Rope Cardio",short:"Rope",level:"Hard",met:8.5,
+   desc:"Rope intervals for a big calorie burn. No rope? Do the same small hops without one.",
+   warm:[["March in place",60],["Arm circles",30]],rounds:3,rest:20,
+   block:[["Skipping",60],["Bodyweight squats",30],["Skipping",60],["Mountain climbers",30]],
+   cool:[["Calf stretch",60],["Full body stretch",60]]},
   {id:"stretch",name:"Stretch & Mobility",short:"Stretch",level:"Easy",met:2.3,icon:"stretch",
    desc:"Everyday stretches, no yoga poses. Good on rest days, after a workout, or after a long day sitting.",
    warm:[],rounds:1,rest:0,
@@ -1117,10 +1149,10 @@ const EXERCISES = [
   ["Wall sit","legs","wall",0], ["Glute bridges","legs","",1], ["Single-leg glute bridge","legs","",1], ["Donkey kicks","legs","",1],
   ["Side-lying leg raises","legs","",1], ["Step-ups","legs","step",1], ["Calf raises","legs","",1], ["Good mornings","legs","",1],
   ["Wall push-ups","upper","wall",1], ["Incline push-ups","upper","chair",1], ["Knee push-ups","upper","",1], ["Push-ups","upper","",1],
-  ["Chair dips","upper","chair",1], ["Doorframe rows","upper","door",1], ["Pull-ups","upper","bar",1], ["Plank shoulder taps","upper","",1],
+  ["Chair dips","upper","chair",1], ["Doorframe rows","upper","door",1], ["Pull-ups","upper","bar",1], ["Dead hang","upper","bar",0], ["Plank shoulder taps","upper","",1],
   ["Plank up-downs","upper","",1], ["Superman","upper","",1], ["Arm circles","upper","",0],
   ["Plank","core","",0], ["Side plank","core","",0], ["Crunches","core","",1], ["Bicycle crunches","core","",1], ["Reverse crunches","core","",1],
-  ["Leg raises","core","",1], ["Flutter kicks","core","",0], ["Dead bug","core","",1], ["Bird dog","core","",1], ["Hollow hold","core","",0],
+  ["Leg raises","core","",1], ["Flutter kicks","core","",0], ["Dead bug","core","",1], ["Bird dog","core","",1], ["Hollow hold","core","",0], ["Hanging knee raises","core","bar",1],
   ["Standing side crunches","core","",1],
   ["Full body stretch","stretch","",0], ["Neck stretch","stretch","",0], ["Shoulder stretch","stretch","",0], ["Triceps stretch","stretch","",0],
   ["Chest opener","stretch","",0], ["Standing twists","stretch","",0], ["Toe touches","stretch","",0], ["Hamstring stretch","stretch","",0],
@@ -1139,6 +1171,113 @@ const EX_BY_NAME = Object.fromEntries(EXERCISES.map(e => [e.name, e]));
 const EX_GROUP_NAME = Object.fromEntries(EX_GROUPS);
 // A quick set of one exercise: [rounds, seconds each, rest between, effort (MET)]
 const QUICK = {cardio:[3,40,20,7], legs:[3,40,20,5], upper:[3,40,20,4.5], core:[3,30,20,4], stretch:[2,40,10,2.3], physio:[2,40,15,2.5], bell:[3,40,30,6]};
+// Equipment people may have. A wall and a skipping rope are extras: every room has a wall, and you can skip without a rope.
+const KIT = [["none","No equipment"],["chair","Chair"],["wall","Wall"],["step","Stairs"],["door","Doorframe"],["bar","Pull-up bar"],["bell","Kettlebell"],["rope","Skipping rope"]];
+const KIT_NAME = Object.fromEntries(KIT);
+const kitOf = p => [...new Set([...p.warm, ...p.block, ...p.cool].map(([n]) => (EX_BY_NAME[n] || {}).gear).filter(Boolean))];
+const kitSel = () => S.settings.kit || [];
+const optionalKit = g => g === "wall" || g === "rope";
+// Shown for the equipment picked (any of them); nothing picked shows everything
+function planFits(p, sel = kitSel()){
+  if(!sel.length) return true;
+  const k = kitOf(p);
+  return k.some(g => sel.includes(g)) || (sel.includes("none") && k.every(optionalKit));
+}
+function exFits(e, sel = kitSel()){
+  if(!sel.length) return true;
+  return sel.includes(e.gear) || (sel.includes("none") && (!e.gear || optionalKit(e.gear)));
+}
+function toggleKit(k){
+  const sel = new Set(kitSel());
+  if(sel.has(k)) sel.delete(k); else sel.add(k);
+  S.settings.kit = KIT.map(([x]) => x).filter(x => sel.has(x)); save();
+}
+const kitTags = p => { const k = kitOf(p).filter(g => !optionalKit(g) || p.block.some(([n]) => (EX_BY_NAME[n] || {}).gear === g)); return k.length ? k.map(g => KIT_NAME[g]) : ["No equipment"]; };
+
+/* ---------- build your own workout ---------- */
+const HARD_MOVES = new Set(["Burpees","Tuck jumps","Jump squats","Skaters","Pull-ups","Hanging knee raises","Plank up-downs","Hollow hold","Push-ups","Mountain climbers","Kettlebell thruster","Kettlebell swing","Kettlebell high pull","Skipping"]);
+// What each kettlebell move mostly works, so the builder can match it to a focus
+const BELL_FOCUS = {"Kettlebell deadlift":"legs","Kettlebell sumo deadlift":"legs","Goblet squat":"legs","Goblet reverse lunge":"legs","Kettlebell thruster":"legs","Kettlebell swing":"cardio",
+  "Halo":"upper","Overhead press":"upper","Bent-over row":"upper","Kettlebell high pull":"upper","Kettlebell floor press":"upper","Kettlebell curl":"upper","Suitcase march":"core"};
+const FOCUS = [["full","Full body"],["cardio","Cardio"],["legs","Legs & glutes"],["upper","Upper body"],["core","Core"],["physio","Gentle"]];
+const FOCUS_NAME = Object.fromEntries(FOCUS);
+const LEVELS = {Easy:[30,30,4], Medium:[40,20,5.5], Hard:[45,15,7]};   // seconds of work, seconds of rest, effort (MET)
+let bld = null;   // the builder's choices and the workout it made
+function rngFrom(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function buildPlan(o, seed){
+  const rnd = rngFrom(seed), any = a => a[Math.floor(rnd() * a.length)];
+  const gear = new Set(o.gear);
+  const focus = o.focus.length ? o.focus : ["full"];
+  const groups = new Set(focus.flatMap(f => f === "full" ? ["cardio","legs","upper","core"] : [f]));
+  const gentle = groups.has("physio");
+  const [W, X, met] = LEVELS[gentle ? "Easy" : o.level];
+  const areaOf = e => e.group === "bell" ? BELL_FOCUS[e.name] : e.group;
+  const pool = EXERCISES.filter(e => {
+    if(/walk$/.test(e.name) || /^Kegel/.test(e.name) || e.group === "stretch") return false;
+    if(e.gear && !gear.has(e.gear)) return false;
+    if((o.level === "Easy" || gentle) && HARD_MOVES.has(e.name)) return false;
+    return groups.has(areaOf(e));
+  });
+  if(!pool.length) return null;
+  const n = o.min >= 30 ? 6 : 5, chosen = [];
+  const left = () => pool.filter(e => !chosen.includes(e.name));
+  const take = list => { if(!list.length) return; const hard = o.level === "Hard" ? list.filter(e => HARD_MOVES.has(e.name)) : []; chosen.push(any(hard.length && rnd() < .6 ? hard : list).name); };
+  // 1. Use the equipment they picked: a kettlebell gets about half the moves, anything else one move
+  for(const g of KIT.map(([k]) => k).filter(k => gear.has(k) && k !== "wall")){
+    const want = g === "bell" ? Math.ceil(n / 2) : 1;
+    for(let i = 0; i < want; i++) take(left().filter(e => e.gear === g));
+  }
+  // 2. Fill up, taking turns between the areas they want to work on
+  const order = [...groups]; let k = Math.floor(rnd() * order.length), guard = 0;
+  while(chosen.length < n && left().length && guard++ < 60){ const g = order[k++ % order.length]; take(left().filter(e => areaOf(e) === g)); }
+  if(!chosen.length) return null;
+  // 3. A warm-up and cool-down that suit it
+  const upper = groups.has("upper") || gear.has("bell") || gear.has("bar");
+  const warm = gentle ? [[gear.has("chair") ? "Seated marching" : "March in place", 60]] : [["March in place", 60], upper ? ["Arm circles", 30] : ["Leg swings", 40]];
+  const cool = gentle ? [["Neck stretch", 40], ["Shoulder stretch", 60]] : upper && !groups.has("legs") ? [["Chest opener", 40], ["Triceps stretch", 60]] : [["Hamstring stretch", 60], ["Quad stretch", 60]];
+  const block = chosen.map(nm => [nm, W]);
+  const fixed = sum(warm, x => x[1]) + sum(cool, x => x[1]), per = block.length * (W + X);
+  const rounds = Math.max(1, Math.min(8, Math.round((o.min * 60 - fixed + X) / per)));
+  const kit = KIT.map(([g]) => g).filter(g => gear.has(g) && g !== "wall" && chosen.some(nm => EX_BY_NAME[nm].gear === g)).map(g => KIT_NAME[g].toLowerCase());
+  const short = {full:"Full body", cardio:"Cardio", legs:"Legs", upper:"Upper body", core:"Core", physio:"Gentle"};
+  const fname = focus.includes("full") ? "Full body" : focus.length === 1 ? FOCUS_NAME[focus[0]] : focus.length === 2 ? `${short[focus[0]]} and ${short[focus[1]].toLowerCase()}` : "Mixed";
+  return {id:"build", name: kit.length ? `${fname} with ${listJoin(kit)}` : `${fname}, no equipment`, short:"Mine", level: gentle ? "Easy" : o.level, met: gentle ? 2.5 : met,
+    desc:"Made for you from the equipment you picked.", warm, block, rounds, rest:X, cool, made:true};
+}
+function builtHTML(){
+  const p = bld.plan = buildPlan(bld, bld.seed);
+  if(!p) return `<p class="empty">Nothing fits those choices yet. Pick some equipment or another focus.</p>`;
+  const m = planMin(p);
+  return `<div class="built">
+      <h3>${esc(p.name)}</h3>
+      <p class="small muted">${m} min · ${p.level} · about ${kcalFor(p.met, m)} kcal · ${p.rounds} ${p.rounds === 1 ? "round" : "rounds"} of ${p.block.length} moves, ${p.block[0][1]}s each, ${p.rest}s rest</p>
+      <div class="movetiles">${p.block.map(([n]) => `<div class="mtile">${figureSVG(n, {animate:false})}<span>${n}</span>${EX_BY_NAME[n].gear && EX_BY_NAME[n].gear !== "bell" ? `<b>${GEAR_SHORT[EX_BY_NAME[n].gear]}</b>` : ""}</div>`).join("")}</div>
+      <p class="small muted">Warm-up: ${listJoin(p.warm.map(x => x[0].toLowerCase()))}. Cool-down: ${listJoin(p.cool.map(x => x[0].toLowerCase()))}.</p>
+      <div class="grid3"><button type="button" class="btn" data-action="bldShuffle">${I.swap}Shuffle</button><button type="button" class="btn" data-action="bldSave">Save</button><button type="button" class="btn primary" data-action="start" data-id="build">${I.play}Start</button></div>
+    </div>`;
+}
+function builderSheet(pre = {}){
+  if(!bld) bld = {gear: kitSel().filter(g => g !== "none"), focus:["full"], min:20, level:"Medium", seed:Date.now() >>> 0, plan:null};
+  if(pre.gear) bld.gear = pre.gear;
+  if(pre.focus) bld.focus = pre.focus;
+  if(pre.min) bld.min = pre.min;
+  const chip = (act, v, label, on) => `<button type="button" class="chip" data-action="${act}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
+  openSheet({title:"Build a workout", kind:"build", body:`
+    <p class="small muted">Pick what you have and what to work on. Moves that need nothing are always included.</p>
+    <div class="bgrp"><h3>What do you have?</h3><div class="chips wrap" role="group" aria-label="Equipment">${KIT.filter(([g]) => g !== "none").map(([g, n]) => chip("bldKit", g, n, bld.gear.includes(g))).join("")}</div></div>
+    <div class="bgrp"><h3>Work on</h3><div class="chips wrap" role="group" aria-label="Focus">${FOCUS.map(([f, n]) => chip("bldFocus", f, n, bld.focus.includes(f))).join("")}</div></div>
+    <div class="bgrp"><h3>How long?</h3><div class="seg" role="group" aria-label="Length">${[10,20,30,45].map(m => `<button type="button" data-action="bldMin" data-v="${m}" aria-pressed="${bld.min === m}">${m} min</button>`).join("")}</div></div>
+    <div class="bgrp"><h3>Level</h3><div class="seg" role="group" aria-label="Level">${Object.keys(LEVELS).map(l => `<button type="button" data-action="bldLevel" data-v="${l}" aria-pressed="${bld.level === l}">${l}</button>`).join("")}</div></div>
+    <div id="bldOut">${builtHTML()}</div>`});
+}
+function refreshBuilder(){
+  if(sheetKind !== "build" || !bld) return;
+  $$('[data-action="bldKit"]').forEach(b => b.setAttribute("aria-pressed", bld.gear.includes(b.dataset.v)));
+  $$('[data-action="bldFocus"]').forEach(b => b.setAttribute("aria-pressed", bld.focus.includes(b.dataset.v)));
+  $$('[data-action="bldMin"]').forEach(b => b.setAttribute("aria-pressed", bld.min === +b.dataset.v));
+  $$('[data-action="bldLevel"]').forEach(b => b.setAttribute("aria-pressed", bld.level === b.dataset.v));
+  const out = $("#bldOut"); if(out) out.innerHTML = builtHTML();
+}
 function quickPlan(name){
   const e = EX_BY_NAME[name]; if(!e) return null;
   const walk = {"Easy walk":3, "Brisk walk":4.3, "Fast walk":5}[name];
@@ -1316,6 +1455,12 @@ const MOVES = {
   "Pull-ups": {dur:2.8, bar:[64,156,8], frames:[
     pose({p:[110,97], a:{t:[114,8], bend:1}, b:{t:[110,8], bend:1}, k:[-24,-70], l:[-20,-60]}),
     pose({p:[110,61], tilt:-10, a:{t:[114,8], bend:1}, b:{t:[110,8], bend:1}, k:[-24,-70], l:[-20,-60]})]},
+  "Dead hang": {dur:3, bar:[64,156,8], frames:[
+    pose({p:[110,97], a:{t:[114,8], bend:1}, b:{t:[110,8], bend:1}, k:[-10,-62], l:[-6,-56]}),
+    pose({p:[110,93], tilt:-4, a:{t:[114,8], bend:1}, b:{t:[110,8], bend:1}, k:[-10,-62], l:[-6,-56]})]},
+  "Hanging knee raises": {dur:2.6, bar:[64,156,8], frames:[
+    pose({p:[110,97], a:{t:[114,8], bend:1}, b:{t:[110,8], bend:1}, k:[-6,-30], l:[-4,-26]}),
+    pose({p:[106,95], t:-6, a:{t:[114,8], bend:1}, b:{t:[110,8], bend:1}, k:[94,8], l:[90,6]})]},
   "Arm circles": {dur:1.2, front:true, frames:[
     pose({a:[82,82], b:[-82,-82]}),
     pose({a:[90,96], b:[-90,-96]}),
@@ -1649,7 +1794,8 @@ function steps(p){
 const planMin = p => Math.round(sum(steps(p), s => s.secs)/60);
 const kcalFor = (met, min) => Math.round(met*3.5*S.profile.weight/200*min);
 const weekIdx = (d = new Date()) => (d.getDay()+6)%7;
-const planById = id => PLANS.find(p => p.id === id) || (typeof id === "string" && id.startsWith("move:") ? quickPlan(id.slice(5)) : null);
+const planById = id => PLANS.find(p => p.id === id) || (S.custom || []).find(p => p.id === id)
+  || (id === "build" ? (bld && bld.plan) || null : typeof id === "string" && id.startsWith("move:") ? quickPlan(id.slice(5)) : null);
 const todaysPlan = () => planById(WEEK[weekIdx()][1]);
 
 /* ---------- nutrition ---------- */
@@ -1911,13 +2057,14 @@ function updateCounter(bump){
   $("#repList").innerHTML = rows.length ? rows.join("") : `<p class="empty">Nothing counted yet today. Pick an exercise and tap the circle.</p>`;
 }
 
-let woView = "plans", exGroup = "all", exQuery = "";
+let woView = "plans", exGroups = new Set(), exQuery = "";
 const planIcon = p => p.icon ? I[p.icon] : p.id === "walk" ? I.walk : p.id === "kettlebell" ? I.kettlebell : p.level === "Hard" ? I.bolt : I.dumbbell;
 function libraryHTML(){
   return `
     <div class="card exlib">
       <label class="search">${I.search}<input id="exSearch" type="search" placeholder="Search ${EXERCISES.length} exercises" autocomplete="off" aria-label="Search exercises" value="${esc(exQuery)}"></label>
-      <div class="chips" role="group" aria-label="Type of exercise">${[["all","All"], ...EX_GROUPS].map(([g, n]) => `<button type="button" class="chip" data-action="exGroup" data-g="${g}" aria-pressed="${exGroup === g}">${n}</button>`).join("")}</div>
+      <div class="chips" role="group" aria-label="Type of exercise">${[["all","All"], ...EX_GROUPS].map(([g, n]) => `<button type="button" class="chip" data-action="exGroup" data-g="${g}" aria-pressed="${g === "all" ? !exGroups.size : exGroups.has(g)}">${n}</button>`).join("")}</div>
+      <div class="chips" role="group" aria-label="Equipment"><span class="chiplabel">Equipment</span>${KIT.map(([g, n]) => `<button type="button" class="chip" data-action="kit" data-v="${g}" aria-pressed="${kitSel().includes(g)}">${n}</button>`).join("")}</div>
       ${EX_GROUPS.map(([g, label]) => { const list = EXERCISES.filter(e => e.group === g); return `
       <section class="exsec" data-g="${g}">
         <h3>${label} <span class="muted small num">${list.length}</span></h3>
@@ -1927,14 +2074,31 @@ function libraryHTML(){
     </div>`;
 }
 function filterExercises(){
-  const q = squash(exQuery); let shown = 0;
+  const q = squash(exQuery), sel = kitSel(); let shown = 0;
   document.querySelectorAll(".exsec").forEach(sec => {
-    const inGroup = exGroup === "all" || sec.dataset.g === exGroup; let n = 0;
-    sec.querySelectorAll(".mtile").forEach(t => { const ok = inGroup && (!q || t.dataset.key.includes(q)); t.hidden = !ok; if(ok) n++; });
+    const inGroup = !exGroups.size || exGroups.has(sec.dataset.g); let n = 0;
+    sec.querySelectorAll(".mtile").forEach(t => { const ok = inGroup && (!q || t.dataset.key.includes(q)) && exFits(EX_BY_NAME[t.dataset.name], sel); t.hidden = !ok; if(ok) n++; });
     sec.hidden = !n; shown += n;
   });
   const none = $("#exNone"); if(none) none.hidden = shown > 0;
-  document.querySelectorAll('[data-action="exGroup"]').forEach(b => b.setAttribute("aria-pressed", b.dataset.g === exGroup));
+  document.querySelectorAll('[data-action="exGroup"]').forEach(b => b.setAttribute("aria-pressed", b.dataset.g === "all" ? !exGroups.size : exGroups.has(b.dataset.g)));
+  document.querySelectorAll('.exlib [data-action="kit"]').forEach(b => b.setAttribute("aria-pressed", sel.includes(b.dataset.v)));
+}
+function keepScrollPage(fn){ const y = window.scrollY; fn(); window.scrollTo(0, y); }
+function workoutCard(p, mine = false){
+  const m = planMin(p);
+  return `
+    <article class="card">
+      <div class="plan-head">
+        <span class="picon lvl-${p.level}">${mine ? I.sparkle : planIcon(p)}</span>
+        <div class="grow"><h3>${esc(p.name)}</h3><p class="small muted">${m} min · about ${kcalFor(p.met, m)} kcal for you</p></div>
+        ${mine ? `<button type="button" class="x" data-action="delMine" data-id="${p.id}" aria-label="Delete ${esc(p.name)}">${I.x}</button>` : `<span class="tag ${p.level}">${p.level}</span>`}
+      </div>
+      <div class="extags">${kitTags(p).map(t => `<span class="tag plain">${t}</span>`).join("")}</div>
+      <p class="small">${esc(p.desc)}${p.rounds>1?` ${p.rounds} rounds, ${p.rest}s rest between moves.`:""}</p>
+      <div class="movetiles">${p.block.map(([n,s])=>`<button class="mtile" data-action="move" data-name="${esc(n)}" aria-label="How to do ${esc(n)}">${figureSVG(n, {animate:false})}<span>${n}</span><b class="num">${durLabel(s)}</b></button>`).join("")}</div>
+      <button class="btn primary block" data-action="start" data-id="${p.id}">${I.play}Start${mine ? "" : ` ${esc(p.name)}`}</button>
+    </article>`;
 }
 function renderWorkouts(){
   const d = day(), ti = weekIdx();
@@ -1947,6 +2111,7 @@ function renderWorkouts(){
     filterExercises();
     return;
   }
+  const sel = kitSel(), shown = PLANS.filter(p => planFits(p, sel));
   $("#view-workouts").innerHTML = `
     <div class="pagehead"><div><h2>Workouts</h2><p>Most need no equipment. Tap a day to start.</p></div></div>
     ${seg}
@@ -1958,17 +2123,15 @@ function renderWorkouts(){
         return `<button class="wday ${i===ti?"today":""}" ${p?`data-action="start" data-id="${p.id}"`:"disabled"} aria-label="${n}: ${p?p.name:"Rest"}${ok?", done":""}">${ok?`<span class="ok">${I.check}</span>`:""}<b>${n}</b><span>${p?p.short:"Rest"}</span></button>`;
       }).join("")}</div>
     </div>
-    <div class="plangrid">${PLANS.map(p=>`
-    <article class="card">
-      <div class="plan-head">
-        <span class="picon lvl-${p.level}">${planIcon(p)}</span>
-        <div class="grow"><h3>${p.name}</h3><p class="small muted">${planMin(p)} min · about ${kcalFor(p.met,planMin(p))} kcal for you${p.gear?` · needs ${p.gear}`:""}</p></div>
-        <span class="tag ${p.level}">${p.level}</span>
-      </div>
-      <p class="small">${p.desc}${p.rounds>1?` ${p.rounds} rounds, ${p.rest}s rest between moves.`:""}</p>
-      <div class="movetiles">${p.block.map(([n,s])=>`<button class="mtile" data-action="move" data-name="${esc(n)}" aria-label="How to do ${esc(n)}">${figureSVG(n, {animate:false})}<span>${n}</span><b class="num">${durLabel(s)}</b></button>`).join("")}</div>
-      <button class="btn primary block" data-action="start" data-id="${p.id}">${I.play}Start ${p.name}</button>
-    </article>`).join("")}</div>
+    <div class="card kitcard">
+      <div class="card-head"><h3>Equipment</h3>${sel.length ? `<button type="button" class="btn ghost sm" data-action="kitClear">Show all</button>` : ""}</div>
+      <div class="chips wrap kitchips" role="group" aria-label="Equipment">${KIT.map(([g, n]) => `<button type="button" class="chip" data-action="kit" data-v="${g}" aria-pressed="${sel.includes(g)}">${n}</button>`).join("")}</div>
+      <p class="small muted">${sel.length ? `Showing ${plural(shown.length, "workout")} for ${listJoin(sel.map(g => KIT_NAME[g].toLowerCase()), "or")}.` : "Pick one or more to see the workouts for that equipment."}</p>
+      <button type="button" class="btn soft block" data-action="builder">${I.sparkle}Build a workout${sel.filter(g => g !== "none").length ? " with these" : ""}</button>
+    </div>
+    ${(S.custom || []).length ? `<h3 class="sechead">My workouts</h3><div class="plangrid mine">${S.custom.map(p => workoutCard(p, true)).join("")}</div>` : ""}
+    ${sel.length && (S.custom || []).length ? `<h3 class="sechead">Ready-made</h3>` : ""}
+    <div class="plangrid">${shown.length ? shown.map(p => workoutCard(p)).join("") : `<div class="card"><p class="empty">No ready-made workout uses just that. Build one instead.</p></div>`}</div>
     <div class="card">
       <div class="card-head"><h3>Logged today</h3><button class="btn ghost sm" data-action="addWorkout">+ Other activity</button></div>
       <div class="list">${d.workouts.length ? d.workouts.map((w,i)=>`<div class="item"><span class="meta"><span>${esc(w.name)}</span>${w.t?`<span class="small muted">${timeOf(w.t)}</span>`:""}</span><span class="row" style="flex-wrap:nowrap"><span class="num muted small">${w.min} min · ${w.kcal} kcal</span><button class="x" data-action="delWorkout" data-i="${i}" aria-label="Remove ${esc(w.name)}">${I.x}</button></span></div>`).join("") : `<p class="empty">No workouts logged yet today. Or say “I walked for 20 minutes”.</p>`}</div>
@@ -2882,7 +3045,7 @@ const HELP = [
   ["Water", ["Add a glass of water", "I drank 3 glasses", "Remove a glass of water"]],
   ["Food", ["I had 2 rotis and daal", "Kellogg's Special K with a cup of milk", "Add half a cup of rice", "Chicken shawarma 450 calories", "Remove the last food"]],
   ["Reps", ["Add 20 squats", "Switch to push-ups", "One more", "Set the target to 30", "Reset the counter"]],
-  ["Workouts", ["Start today's workout", "Start HIIT", "Start the kettlebell workout", "Start the stretch routine", "Start the chair exercises", "Start kegels", "Start side plank", "How do I do a burpee?", "What is a dead bug?", "Show me the exercises", "During a workout: pause, resume, skip, finish", "I walked for 30 minutes"]],
+  ["Workouts", ["Start today's workout", "Show me kettlebell workouts", "Build a workout with a chair and a kettlebell", "Start my workout", "Start HIIT", "Start the kettlebell workout", "Start the stretch routine", "Start the chair exercises", "Start kegels", "Start side plank", "How do I do a burpee?", "What is a dead bug?", "Show me the exercises", "During a workout: pause, resume, skip, finish", "I walked for 30 minutes"]],
   ["Weight", ["My weight is 78.5", "I weigh 172 pounds", "Set my goal weight to 65"]],
   ["Questions", ["How am I doing?", "How many calories are left?", "What's my streak?"]],
   ["Pro", ["What's for lunch?", "Log my lunch", "How much protein have I had?", "Show my grocery list"]],
@@ -3226,6 +3389,7 @@ function interpret(t, src){
   if((r = themeCmd(t))) return r;
   if((r = proCmd(t))) return r;
   if((r = howToCmd(t))) return r;
+  if((r = buildCmd(t))) return r;
   if((r = planCmd(t))) return r;
   if((r = statusCmd(t))) return r;
   if(QUESTION.test(t)) return null;
@@ -3301,8 +3465,12 @@ function navCmd(t){
     : /\b(progress|weight|stats|chart|history|graph)\b/.test(x) ? "progress" : null;
   if(!tab) return null;
   if(tab === "workouts"){
+    const kw = kitWords(x);
+    if(kw.length){ S.settings.kit = kw; save(); }
+    else if(/\ball (the )?(workouts?|exercises?)\b/.test(x)){ S.settings.kit = []; save(); }
     const v = /\b(exercises?|exercise library|library|moves)\b/.test(x) ? "moves" : /\b(workouts?|plans?)\b/.test(x) ? "plans" : woView;
-    if(v !== woView){ woView = v; renderWorkouts(); }
+    if(v !== woView || kw.length){ woView = v; renderWorkouts(); }
+    if(kw.length) return {msg:`Here are the ${v === "moves" ? "exercises" : "workouts"} for ${listJoin(kw.map(k => KIT_NAME[k].toLowerCase()), "or")}.`, tab, go:true, quiet:true};
     if(v === "moves") return {msg:"Here are all the exercises.", tab, go:true, quiet:true};
   }
   return {msg:`Opened ${TAB_NAMES[tab]}.`, tab, go:true, quiet:true};
@@ -3373,8 +3541,13 @@ function waterCmd(t){
   const head = set ? `Water set to ${plural(n, "glass", "glasses")}.` : remove ? `Removed ${plural(n, "glass", "glasses")}.` : `Added ${n === 1 ? "a glass" : `${n} glasses`} of water.`;
   return {msg:`${head} ${d.water} of ${CONFIG.waterGoal} today.${!remove && d.water >= CONFIG.waterGoal ? " Goal reached!" : ""}${extra}`, tab:"today"};
 }
-function matchPlan(t){
+function matchPlan(t, generic = true){
+  if(/\bmy (own |saved |custom )?workout\b/.test(t) && (S.custom || []).length) return S.custom[0];
   if(/\b(kettlebell|kettlebells|kettle bell|kettle bells)\b/.test(t)) return planById(/\b(full body|2|two|second|harder|advanced|next)\b/.test(t) ? "bell2" : "kettlebell");
+  if(/\b(skipping|jump rope|jumping rope|rope)\b/.test(t)) return planById("rope");
+  if(/\b(pull ?up bar|chin ?up bar|bar workout|hanging)\b/.test(t)) return planById("bar");
+  if(/\b(stairs?|staircase|steps? workout)\b/.test(t)) return planById("stairs");
+  if(/\bwall\b/.test(t)) return planById("wall");
   if(/\b(kegels?|pelvic floor|pelvic|bladder)\b/.test(t)) return planById("pelvic");
   if(/\b(back care|back pain|bad back|sore back|stiff back|lower back|back exercises?|back stretch(es)?)\b/.test(t)) return planById("back");
   if(/\b(balance|falls?|fall prevention|steady|steadiness)\b/.test(t)) return planById("balance");
@@ -3390,7 +3563,7 @@ function matchPlan(t){
   if(/\b(lower body|legs?)\b/.test(t)) return planById("lower");
   if(/\b(beginner|beginners|easy|fat burn|gentle|low impact)\b/.test(t)) return planById("beginner");
   if(/\b(walk|walking|brisk walk)\b/.test(t)) return planById("walk");
-  if(/\b(workout|work out|exercise|exercises|training|session|routine)\b/.test(t)) return todaysPlan() || planById("walk");
+  if(generic && /\b(workout|work out|exercise|exercises|training|session|routine)\b/.test(t)) return todaysPlan() || planById("walk");
   return null;
 }
 // The exercise a phrase names, if any (longest name wins: "side plank" over "plank").
@@ -3407,16 +3580,28 @@ function matchMove(t){
   if(best && /\d/.test(q.replace(bk, ""))) return null;   // "do 20 burpees" is for the rep counter
   return best;
 }
+const KIT_WORDS = [["chair",/\bchairs?\b/],["wall",/\bwalls?\b/],["step",/\b(stairs?|staircase|steps?)\b/],["door",/\b(door ?frames?|doors?)\b/],
+  ["bar",/\b(pull ?up bars?|chin ?up bars?|bars?)\b/],["bell",/\b(kettle ?bells?)\b/],["rope",/\b(skipping ropes?|jump ropes?|ropes?)\b/],["none",/\b(no equipment|without equipment|bodyweight|body weight)\b/]];
+const kitWords = t => KIT_WORDS.filter(([, re]) => re.test(t)).map(([k]) => k);
+function buildCmd(t){
+  if(!/^(build|make|create|generate|design|plan)( me)?( an?| my)?( own| new| custom| quick)? (.+ )?(workout|routine|session)\b/.test(t)) return null;
+  const gear = kitWords(t).filter(k => k !== "none");
+  const focus = [["legs",/\b(legs?|glutes?|lower body|thighs?)\b/],["upper",/\b(arms?|upper body|chest|shoulders?|back)\b/],["core",/\b(core|abs|belly|stomach)\b/],["cardio",/\b(cardio|fat burn|sweat)\b/],["physio",/\b(gentle|seniors?|elderly|easy on)\b/]].filter(([, re]) => re.test(t)).map(([k]) => k);
+  const mm = t.match(/\b(\d+) ?(min|mins|minutes?)\b/), min = mm ? [10,20,30,45].reduce((a, b) => Math.abs(b - +mm[1]) < Math.abs(a - +mm[1]) ? b : a) : null;
+  const pre = {}; if(gear.length || /no equipment|bodyweight/.test(t)) pre.gear = gear; if(focus.length) pre.focus = focus; if(min) pre.min = min;
+  return {msg:"Here's a workout for you. Change anything you like.", next:() => builderSheet(pre), quiet:true};
+}
 function startCmd(t, src){
   if(!/\b(start|begin|do|launch|play|go for|time for|ready for)\b/.test(t)) return null;
-  // "start burpees" starts a quick set; "do burpees" is left to the rep counter, as before
-  const mv = matchMove(t);
-  if(mv && !/\b(start|begin|launch|time for)\b/.test(t)) return null;
-  const p = mv ? quickPlan(mv) : matchPlan(t); if(!p) return null;
+  // "start burpees" starts a quick set; "do burpees" is left to the rep counter, as before.
+  // "start the skipping workout" means the workout; "start skipping" means the exercise.
+  const mv = matchMove(t), pl = matchPlan(t, false), wantsPlan = /\b(workouts?|routine|session|plan|class)\b/.test(t);
+  if(mv && !wantsPlan && !/\b(start|begin|launch|time for)\b/.test(t)) return null;
+  const p = pl && (wantsPlan || !mv) ? pl : mv ? quickPlan(mv) : matchPlan(t); if(!p) return null;
   if(T) return info("A workout is already running.");
   startWorkout(p.id, {armed: src !== "siri"});
   const len = p.rounds > 1 ? `${p.rounds} rounds of ${durLabel(p.block[0][1])}` : durLabel(p.block[0][1]);
-  return {msg: mv ? `Starting ${mv.toLowerCase()}, ${len}.` : `Starting ${p.name}.`, quiet:true};
+  return {msg: p.id.startsWith("move:") ? `Starting ${mv.toLowerCase()}, ${len}.` : `Starting ${p.name}.`, quiet:true};
 }
 function activityCmd(t){
   const d = day(), min = parseMinutes(t);
@@ -3691,7 +3876,20 @@ document.addEventListener("click", e => {
     case "move": moveSheet(el.dataset.name); break;
     case "countMove": countMove(el.dataset.name); break;
     case "woView": woView = el.dataset.v; renderWorkouts(); window.scrollTo({top:0}); break;
-    case "exGroup": exGroup = el.dataset.g; filterExercises(); break;
+    case "exGroup": { const g = el.dataset.g; if(g === "all") exGroups.clear(); else if(exGroups.has(g)) exGroups.delete(g); else exGroups.add(g); filterExercises(); break; }
+    case "kit": toggleKit(el.dataset.v); if(woView === "moves") filterExercises(); else keepScrollPage(renderWorkouts); break;
+    case "kitClear": S.settings.kit = []; save(); keepScrollPage(renderWorkouts); break;
+    case "builder": builderSheet(); break;
+    case "bldKit": { const v = el.dataset.v; bld.gear = bld.gear.includes(v) ? bld.gear.filter(x => x !== v) : [...bld.gear, v]; refreshBuilder(); break; }
+    case "bldFocus": { const v = el.dataset.v; let f = bld.focus.includes(v) ? bld.focus.filter(x => x !== v) : [...bld.focus.filter(x => v === "full" ? false : x !== "full"), v]; if(!f.length) f = ["full"]; bld.focus = f; refreshBuilder(); break; }
+    case "bldMin": bld.min = +el.dataset.v; refreshBuilder(); break;
+    case "bldLevel": bld.level = el.dataset.v; refreshBuilder(); break;
+    case "bldShuffle": bld.seed = (bld.seed * 1103515245 + 12345) >>> 0; refreshBuilder(); break;
+    case "bldSave": { const p = bld && bld.plan; if(!p) break; const id = "my" + Date.now().toString(36);
+      withUndo(() => { S.custom = [{...p, id, made:false, saved:Date.now()}, ...(S.custom || [])].slice(0, 20); save(); });
+      closeSheet(); woView = "plans"; location.hash = "#workouts"; renderWorkouts(); toast(`Saved to My workouts`, {undo:true}); break; }
+    case "delMine": { const id = el.dataset.id, gone = (S.custom || []).find(p => p.id === id); if(!gone) break;
+      withUndo(() => { S.custom = S.custom.filter(p => p.id !== id); save(); }); renderWorkouts(); toast(`Deleted ${gone.name}`, {undo:true}); break; }
     case "editCounter": counterSheet(true); break;
     case "presetTarget": $("#cTarget").value = el.dataset.v; el.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", b===el)); break;
     case "delCounter": { const gone = activeCounter(); S.counters = S.counters.filter(c=>c.id!==gone.id); S.active = S.counters[0].id; save(); closeSheet(); renderCounter(); toast(`Deleted ${gone.name}`); break; }
