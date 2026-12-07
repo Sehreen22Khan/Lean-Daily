@@ -10,6 +10,8 @@ Tap the green mic and talk normally. For example:
 
 - "Add a glass of water", "I drank 3 glasses"
 - "I had 2 rotis and daal", "Half a cup of rice", "Chicken shawarma 450 calories"
+- "A plate of chicken biryani", "A bowl of nihari and 2 naan", "2 seekh kebabs and a raita" (a plate is about 2 cups, a bowl about 1½)
+- "Search for Lays masala" (opens the food search)
 - "Add 20 squats", "Switch to push-ups", "One more", "Set the target to 30"
 - "Start today's workout". During a workout: "pause", "resume", "skip", "finish"
 - "Start the kettlebell workout" (one kettlebell, about 23 minutes; the coach tells you when to switch arms)
@@ -32,6 +34,23 @@ Workout commands only count when you **say them on their own**, after a short pa
 iPhone and iPad stop listening after each phrase and whenever the app speaks, so hands-free starts a fresh listening session after every command, after the coach talks, and when things go quiet. If the phone ever refuses to restart the mic on its own, the mic button pulses and the screen says **Tap the mic to keep listening**. One tap carries on.
 
 If a browser can't do speech, the mic sheet has a text box. The phone keyboard's own dictation mic works there too.
+
+## Food: dishes, products and your own recipes
+
+The **Add food** card on the Food tab searches everything at once:
+
+- **356 dishes and everyday foods** with calories for a typical serving: breakfasts (halwa puri, parathas, nihari), breads, rice (biryanis, pulaos, mandi), curries (karahis, kormas, haleem, paya), daal and sabzi, BBQ and kebabs, street food (chaat, gol gappay, shawarma, rolls), fast food, Chinese and international, sweets (gulab jamun, kheer, jalebi), drinks, fruits and nuts, dairy, and sides. Pro shows protein, carbs and fat for each. Pick a group (Curries, Sweets…) to browse.
+- **About 610 packaged products sold in Pakistan**, such as Peek Freans, Bisconni, Walls, Dawn, Sabirs, Shangrila, Nestlé and Coca-Cola, with calories from the label.
+- **Online search** for anything else. Tap **Search online** to look it up on [Open Food Facts](https://openfoodfacts.org), the free product database most calorie apps use. You can also type the number under a barcode. Products you log from there are saved under Your foods.
+- **Your own recipes:** tap **+ Recipe**, add the ingredients with amounts (about 80 to choose from: chicken, mutton, oil, ghee, atta, rice, daal, vegetables…), and say how many servings it makes. It works out the calories per serving and saves it under Your recipes, and voice knows it by name.
+
+Tap a dish or product to choose how much (½ to 3 servings, or grams for products), then **Log it**. Spellings don't matter for voice: kebab or kabab, qorma or korma, karhai or karahi, dal or daal.
+
+Alcohol, pork and baby formula are left out of the product list and the online results.
+
+**New products:** online search is always current. When a product launches, it shows up as soon as anyone adds it to Open Food Facts (their free app scans the barcode and label in a minute, so you can add missing ones yourself). The built-in list of Pakistani products is `products.json`. To refresh it with everything added since, run `python3 tools/build_products.py` and commit the new file. The app picks it up automatically, with no app update needed.
+
+Product data © Open Food Facts contributors, under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). `products.json` is a derived database under the same licence.
 
 ## Workouts and exercises
 

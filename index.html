@@ -291,6 +291,24 @@ main{padding:8px 16px 0;display:block}
 .food:hover{border-color:var(--brand)}
 .food.mine{background:var(--brand-soft);border-color:transparent}
 .food[hidden]{display:none}
+#foodHome,#foodResults{display:flex;flex-direction:column;gap:10px}
+#foodHome[hidden],#foodResults[hidden]{display:none}
+.fres{display:flex;flex-direction:column}
+.fitem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;width:100%;min-height:52px}
+.fres .fitem:first-child{border-top:0}
+.fi-main{display:flex;flex-direction:column;min-width:0}
+.fi-main b{font-weight:600;font-size:14.5px;overflow-wrap:anywhere}
+.fi-main span{font-size:12.5px;color:var(--muted)}
+.fi-k{font-weight:700;font-size:15px;white-space:nowrap}
+.fi-k small{font-weight:500;font-size:11px;color:var(--muted);margin-left:3px}
+.ptotal{font-size:15px}
+.btn.wrap{white-space:normal;height:auto;min-height:48px;padding-top:10px;padding-bottom:10px;text-align:center;line-height:1.3}
+.btn.wrap span{overflow-wrap:anywhere}
+.ptotal b{font-size:30px;margin-right:2px}
+.ritem{display:grid;grid-template-columns:minmax(0,1fr) 56px 88px 38px 32px;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.ritem input,.ritem select{min-height:40px;padding:6px 8px;min-width:0;width:100%}
+.ri-name{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.ri-k{text-align:right;font-size:13px;color:var(--muted)}
 details.meal{border-top:1px solid var(--line);padding-top:10px}
 details.meal:first-of-type{border-top:none;padding-top:0}
 details.meal summary{cursor:pointer;font-weight:700;display:flex;justify-content:space-between;gap:8px;list-style:none;padding:4px 0}
@@ -870,12 +888,12 @@ const FOODS = [
   {id:"paratha", name:"Paratha", unit:"1 paratha", kcal:260, p:5, c:32, f:12, keys:["paratha","parathas","parantha","paranthas","prata"]},
   {id:"rice", name:"Rice (cooked)", unit:"1 cup", kcal:205, p:4, c:45, f:0, keys:["rice","chawal","white rice","brown rice","boiled rice","plain rice"]},
   {id:"daal", name:"Daal", unit:"1 cup", kcal:230, p:12, c:30, f:7, keys:["daal","dal","dhal","lentils","lentil","lentil curry","daal curry"]},
-  {id:"chickencurry", name:"Chicken curry", unit:"1 cup", kcal:300, p:25, c:8, f:19, keys:["chicken curry","chicken salan","chicken karahi","chicken handi","curry chicken","chicken korma","chicken qorma"]},
-  {id:"biryani", name:"Biryani", unit:"1 cup", kcal:350, p:15, c:45, f:12, keys:["biryani","biriyani","biriani","chicken biryani","mutton biryani","beef biryani","pulao","pilau"]},
+  {id:"chickencurry", name:"Chicken curry", unit:"1 cup", kcal:300, p:25, c:8, f:19, keys:["chicken curry","chicken salan","curry chicken"]},
+  {id:"biryani", name:"Biryani", unit:"1 cup", kcal:350, p:15, c:45, f:12, keys:["biryani","biriyani","biriani"]},
   {id:"chai", name:"Chai with milk & sugar", unit:"1 cup", kcal:90, p:3, c:13, f:3, keys:["chai","tea","teas","milk tea","doodh patti","karak","karak chai"]},
   {id:"cereal", name:"Cereal", unit:"1 cup, dry", kcal:110, p:3, c:24, f:0.5, cereal:true, keys:["cereal","cereals","cornflakes","corn flakes","special k","kelloggs","kellogs","kellogg","kelloggs special k","kelloggs cornflakes","kelloggs corn flakes","bran flakes","cheerios","rice krispies","froot loops","fruit loops","chocos","coco pops","frosties"]},
   {id:"milk", name:"Milk", unit:"1 cup", kcal:150, p:8, c:12, f:8, milk:true, keys:["milk","doodh"]},
-  {id:"yogurt", name:"Plain yogurt / dahi", unit:"1 cup", kcal:150, p:9, c:11, f:8, keys:["yogurt","yoghurt","plain yogurt","dahi","curd","raita"]},
+  {id:"yogurt", name:"Plain yogurt / dahi", unit:"1 cup", kcal:150, p:9, c:11, f:8, keys:["yogurt","yoghurt","plain yogurt","dahi","curd"]},
   {id:"banana", name:"Banana", unit:"1 medium", kcal:105, p:1, c:27, f:0, keys:["banana","bananas"]},
   {id:"chainosugar", name:"Chai, no sugar", unit:"1 cup", kcal:60, p:3, c:6, f:3, keys:["chai without sugar","tea without sugar","chai no sugar","tea no sugar","sugar free chai","sugar free tea","sugarless tea","sugarless chai","pheeki chai"]},
   {id:"chana", name:"Chana (chickpea curry)", unit:"1 cup", kcal:270, p:12, c:40, f:7, keys:["chana","chanay","channay","chole","cholay","chickpeas","chickpea curry","chana masala"]},
@@ -891,9 +909,9 @@ const FOODS = [
   {id:"bread", name:"Bread", unit:"1 slice", kcal:80, p:3, c:15, f:1, keys:["bread","toast","toasts"]},
   {id:"butter", name:"Butter", unit:"1 tsp", kcal:35, p:0, c:0, f:4, keys:["butter","makhan","makkhan"]},
   {id:"honey", name:"Honey / jam", unit:"1 tbsp", kcal:60, p:0, c:15, f:0, keys:["honey","jam","jelly","shehad","marmalade"]},
-  {id:"chicken", name:"Grilled chicken breast", unit:"100 g", kcal:165, p:31, c:0, f:4, grams:100, keys:["grilled chicken","chicken breast","chicken breasts","chicken tikka","tandoori chicken"]},
+  {id:"chicken", name:"Grilled chicken breast", unit:"100 g", kcal:165, p:31, c:0, f:4, grams:100, keys:["grilled chicken","chicken breast","chicken breasts"]},
   {id:"fish", name:"Grilled fish", unit:"100 g", kcal:140, p:25, c:0, f:4.5, grams:100, keys:["grilled fish","fish","baked fish","salmon","fish fillet"]},
-  {id:"sabzi", name:"Vegetable sabzi", unit:"1 cup", kcal:150, p:4, c:15, f:9, keys:["sabzi","sabji","vegetables","vegetable curry","veg curry","mixed vegetables","bhindi","aloo gobi"]},
+  {id:"sabzi", name:"Vegetable sabzi", unit:"1 cup", kcal:150, p:4, c:15, f:9, keys:["sabzi","sabji","vegetables","vegetable curry","veg curry","mixed vegetables"]},
   {id:"salad", name:"Mixed salad", unit:"1 bowl", kcal:50, p:2, c:9, f:0.5, keys:["salad","mixed salad","green salad","kachumber","cucumber"]},
   {id:"apple", name:"Apple", unit:"1 medium", kcal:95, p:0.5, c:25, f:0.3, keys:["apple","apples"]},
   {id:"orange", name:"Orange", unit:"1 medium", kcal:60, p:1, c:15, f:0, keys:["orange","oranges","kinnow","kinnows","mandarin"]},
@@ -906,6 +924,445 @@ const FOODS = [
   {id:"samosa", name:"Samosa", unit:"1 samosa", kcal:260, p:4, c:26, f:16, keys:["samosa","samosas"]},
   {id:"softdrink", name:"Soft drink", unit:"330 ml can", kcal:140, p:0, c:35, f:0, keys:["soft drink","soft drinks","soda","coke","cola","pepsi","sprite","fanta","7up","fizzy drink"]}
 ];
+
+/* ---------- dishes and recipes ---------- */
+// Typical home and restaurant portions. "Name|other names;…|serving|kcal|protein|carbs|fat", grouped under #headings.
+const DISH_TEXT = `#Breakfast
+Halwa puri plate|halwa poori;halwa puri;puri halwa;halwa poori plate;halwa puri nashta|1 plate (2 puri, halwa, chana)|950|20|110|48
+Puri|poori|1 puri|150|2|16|9
+Aloo paratha|aloo parantha;potato paratha|1 paratha|330|7|42|15
+Anda paratha|egg paratha|1 paratha|380|13|33|22
+Lachha paratha|lacha paratha;laccha paratha|1 paratha|320|5|35|18
+Gobi paratha|cauliflower paratha|1 paratha|300|7|40|13
+Mooli paratha|radish paratha|1 paratha|280|6|38|12
+Keema paratha|1 paratha|420|18|36|23
+Cheese paratha|1 paratha|400|13|34|24
+Anda bhurji|egg bhurji;scrambled eggs;scrambled egg;anday ki bhurji|2 eggs|220|13|4|17
+Masala omelette|desi omelette;anda omelette;masala omelet|2 eggs|210|13|3|16
+Cheese omelette|cheese omelet|2 eggs|280|18|2|22
+French toast|2 slices|300|11|30|15
+Pancakes|pancake|3 small|350|8|50|13
+Waffle|waffles|1 waffle|290|7|33|14
+Aloo bhujia|aloo ki bhujia;aloo bhaji|1 cup|220|3|26|12
+Toast with butter|butter toast;bread and butter;bread butter|1 slice|115|3|15|5
+Toast with jam|jam toast;bread and jam;bread jam|1 slice|130|2|28|1
+Peanut butter toast|bread and peanut butter|1 slice|180|6|17|10
+Shakshuka|1 serving (2 eggs)|280|14|14|19
+Chicken sausages|sausage;sausages;chicken sausage|2 sausages|170|10|4|13
+#Breads
+Naan|plain naan;tandoori naan|1 naan|270|9|48|5
+Roghni naan|roghani naan;rogni naan|1 naan|330|9|50|10
+Garlic naan|1 naan|300|9|50|7
+Butter naan|1 naan|330|9|48|12
+Cheese naan|1 naan|420|15|50|18
+Kulcha|1 kulcha|280|8|46|7
+Sheermal|1 piece|330|8|50|11
+Taftan|1 piece|300|8|48|9
+Tandoori roti|khamiri roti;tandoori rotti|1 roti|170|6|33|1.5
+Makai ki roti|makki ki roti;makki di roti;corn roti|1 roti|200|4|30|7
+Bajra roti|bajre ki roti;millet roti|1 roti|170|5|28|4
+Missi roti|1 roti|180|7|26|5
+Bhatura|bhature|1 bhatura|280|6|36|12
+Brown bread|whole wheat bread;wholemeal bread;atta bread|1 slice|70|3|12|1
+Bun|burger bun;bread roll|1 bun|150|5|27|2.5
+Pita bread|pita;khubz|1 pita|165|5|33|1
+Tortilla wrap|tortilla|1 large|210|5|35|5
+Rusk|rusks|2 rusks|120|3|21|2.5
+Cake rusk|1 piece|130|2|17|6
+Croissant|1 croissant|230|5|26|12
+Bagel|1 bagel|270|10|53|1.5
+Garlic bread|2 slices|200|5|24|9
+#Rice
+Chicken biryani|1 plate|700|30|85|25
+Mutton biryani|1 plate|780|32|85|33
+Beef biryani|1 plate|760|32|85|31
+Sindhi biryani|1 plate|740|30|88|29
+Vegetable biryani|veg biryani|1 plate|550|12|90|16
+Chicken pulao|pulao;chicken pulav|1 plate|620|28|85|18
+Mutton pulao|yakhni pulao|1 plate|700|30|85|26
+Beef pulao|1 plate|680|30|85|24
+Kabuli pulao|1 plate|720|28|95|25
+Matar pulao|peas pulao|1 plate|480|11|85|11
+Chana pulao|1 plate|520|15|88|12
+Jeera rice|zeera rice|1 cup|240|4|45|5
+Fried rice|egg fried rice;chicken fried rice;chinese rice|1 plate|600|18|85|20
+Khichdi|khichri|1 cup|260|9|44|6
+Daal chawal|daal rice|1 plate|520|18|85|12
+Zarda|meethe chawal;sweet rice|1 cup|400|4|75|10
+Chicken mandi|mandi|1 plate|850|45|90|33
+Kabsa|chicken kabsa|1 plate|750|40|85|26
+#Curries
+Chicken karahi|karahi;karahi chicken|1 cup|380|30|8|26
+Mutton karahi|1 cup|450|30|8|33
+Beef karahi|1 cup|420|30|8|30
+White karahi|chicken white karahi|1 cup|430|30|6|32
+Peshawari karahi|namak mandi karahi;shinwari karahi|1 cup|440|32|5|33
+Chicken handi|handi|1 cup|400|28|9|28
+Chicken korma|korma|1 cup|420|28|10|30
+Mutton korma|1 cup|480|28|10|36
+Beef korma|1 cup|460|28|10|34
+Chicken jalfrezi|jalfrezi|1 cup|320|28|12|18
+Butter chicken|murgh makhani;chicken makhani|1 cup|440|28|12|31
+Chicken tikka masala|tikka masala|1 cup|400|30|12|26
+Chicken keema|1 cup|330|28|8|21
+Beef keema|keema;mince;beef mince|1 cup|420|28|8|31
+Aloo keema|1 cup|400|22|20|26
+Keema matar|matar keema|1 cup|390|24|16|25
+Nihari|beef nihari|1 bowl|550|35|14|40
+Haleem|daleem|1 bowl|420|25|40|18
+Paya|siri paya|1 bowl|450|28|6|35
+Mutton curry|mutton salan;gosht;goat curry;mutton gosht|1 cup|420|28|8|30
+Beef curry|beef salan|1 cup|400|28|8|28
+Aloo gosht|1 cup|380|22|18|24
+Shalgam gosht|turnip gosht|1 cup|330|22|12|21
+Palak gosht|saag gosht|1 cup|350|24|8|25
+Bhindi gosht|1 cup|340|22|10|23
+Achar gosht|1 cup|430|28|8|32
+Achari chicken|chicken achari|1 cup|370|28|8|25
+Kunna|kunna gosht|1 cup|460|28|8|35
+Rogan josh|1 cup|420|28|8|30
+Dum pukht|dumpukht|1 cup|430|30|5|32
+Kofta curry|kofte;koftay;kofta|1 cup|420|24|12|31
+Kadhi pakora|kadhi;karhi pakora|1 cup|300|10|25|18
+Egg curry|anda curry;anday ka salan|1 cup (2 eggs)|300|15|10|22
+Fish curry|machli salan;fish salan|1 cup|300|25|8|19
+Prawn curry|jhinga;shrimp curry|1 cup|280|26|8|16
+Chicken yakhni|yakhni;chicken shorba;chicken soup|1 bowl|180|18|8|8
+#Daal & sabzi
+Daal mash|maash ki daal;urad daal;mash daal|1 cup|280|14|30|12
+Moong daal|daal moong|1 cup|220|13|30|5
+Chana daal|daal chana|1 cup|280|14|38|8
+Masoor daal|masoor;red lentils;daal masoor|1 cup|230|14|32|5
+Daal makhani|1 cup|330|12|30|18
+Rajma|kidney beans curry;lal lobia|1 cup|280|13|40|8
+Lobia|black eyed peas;white lobia|1 cup|260|13|38|7
+Aloo matar|potato peas|1 cup|220|6|28|10
+Aloo gobi|1 cup|200|5|20|12
+Bhindi masala|bhindi;okra;bhindi fry|1 cup|200|4|16|14
+Baingan bharta|baingan;bharta|1 cup|200|4|16|14
+Karela|bitter gourd|1 cup|180|4|14|12
+Saag|sarson ka saag;sarson saag;mustard greens|1 cup|220|6|16|15
+Aloo palak|palak aloo|1 cup|200|5|20|11
+Lauki|kaddu;ghiya;bottle gourd|1 cup|150|3|14|9
+Tinda|tinday|1 cup|140|3|12|9
+Aloo curry|aloo ki tarkari;aloo salan;potato curry|1 cup|250|4|32|12
+Shimla mirch aloo|capsicum potato|1 cup|200|4|20|12
+Gajar matar|carrot peas|1 cup|170|5|20|8
+Arvi|arbi;taro|1 cup|220|3|30|10
+Tori|turai;ridge gourd|1 cup|130|3|10|9
+Methi aloo|aloo methi|1 cup|210|5|22|11
+#BBQ & kebabs
+Chicken tikka|tikka|1 piece (quarter)|260|30|3|14
+Tandoori chicken|1 quarter|300|35|3|16
+Chicken chargha|chargha;lahori chargha|1 quarter|450|40|5|30
+Seekh kabab|beef seekh kabab;chicken seekh kabab;seekh|1 kabab|170|11|2|13
+Chapli kabab|chapli|1 kabab|330|18|10|24
+Shami kabab|shami|1 kabab|150|9|8|9
+Reshmi kabab|1 skewer|250|22|3|17
+Malai boti|malai tikka|6 pieces|300|30|3|19
+Bihari kabab|bihari boti|1 serving (100 g)|280|24|4|19
+Gola kabab|1 skewer|250|16|3|19
+Beef boti|tikka boti|6 pieces|300|30|2|19
+Chicken boti|6 pieces|240|32|3|11
+Fish tikka|6 pieces|220|28|4|10
+Fried fish|lahori fish;machli fry;fish fry|1 serving (150 g)|380|30|15|22
+Lamb chops|mutton chops;chaanp|2 chops|350|24|0|28
+Chicken shashlik|shashlik|1 plate|380|30|20|20
+#Street food
+Pakora|pakoras;pakoray;pakode;bhajia|5 pieces|300|7|28|18
+Aloo tikki|1 tikki|150|3|20|7
+Papri chaat|chaat|1 plate|350|9|45|15
+Chana chaat|1 cup|250|11|38|6
+Dahi bhallay|dahi bhalle;dahi baray;dahi vada|1 plate|320|12|42|11
+Gol gappay|golgappay;pani puri;gol gappe;golgappe|6 pieces|200|4|32|7
+Bun kabab|anda shami burger|1 bun kabab|380|16|42|16
+Chicken shawarma|shawarma;shawarma roll|1 roll|500|28|50|20
+Beef shawarma|1 roll|560|28|50|26
+Chicken roll paratha|roll paratha;paratha roll;chicken roll;chicken tikka roll|1 roll|550|25|50|27
+Kabab roll|kebab roll;seekh kabab roll;kabab paratha roll|1 roll|600|24|50|33
+Egg roll|anda roll|1 roll|400|13|42|20
+Spring roll|1 roll|150|4|17|7
+Chicken samosa|1 samosa|240|8|22|13
+Keema samosa|1 samosa|260|9|22|15
+Kachori|1 kachori|190|4|20|10
+Nimko|namkeen;dal moth;bombay mix|1 handful (30 g)|160|4|15|10
+Chips|crisps;potato chips|1 small pack (30 g)|160|2|15|10
+Popcorn|1 cup|35|1|6|0.5
+Butter popcorn|cinema popcorn|1 medium bag|400|5|45|22
+Corn on the cob|bhutta;butta|1 cob|120|4|25|2
+Sweet corn cup|corn chaat;masala corn|1 cup|180|5|30|5
+Club sandwich|1 sandwich|550|28|45|28
+Chicken sandwich|1 sandwich|400|25|38|16
+Egg sandwich|anda sandwich|1 sandwich|330|14|30|17
+Cheese sandwich|grilled cheese|1 sandwich|370|14|30|21
+Vegetable sandwich|veg sandwich|1 sandwich|260|8|35|10
+Chicken patty|patty;patties;chicken patties|1 patty|250|7|22|15
+#Fast food
+Beef burger|burger;hamburger|1 burger|500|25|40|26
+Cheeseburger|cheese burger|1 burger|560|30|40|31
+Zinger burger|zinger;crispy chicken burger;chicken burger|1 burger|550|26|50|27
+Grilled chicken burger|1 burger|420|30|40|15
+Double beef burger|double burger|1 burger|800|45|42|50
+Fried chicken|broast;fried chicken pieces;chicken broast|2 pieces|560|40|18|36
+Chicken nuggets|nuggets|6 pieces|280|15|17|17
+Chicken wings|hot wings;wings|6 wings|480|36|12|32
+Chicken tikka pizza|1 slice (large)|300|14|34|12
+Pepperoni pizza|1 slice (large)|310|13|34|14
+Cheese pizza|margherita|1 slice (large)|270|12|34|10
+Fajita pizza|chicken fajita pizza|1 slice (large)|290|14|34|11
+Small pizza|personal pizza|1 small (7 inch)|650|28|80|24
+Hot dog|hotdog|1 hot dog|290|11|24|17
+Chicken wrap|twister|1 wrap|500|25|48|22
+French fries|fries;chips fries|1 medium|360|4|45|17
+Loaded fries|1 serving|600|15|55|35
+Onion rings|1 serving|380|5|42|21
+Coleslaw|1 small cup|150|1|13|10
+Mashed potatoes|mashed potato|1 cup|240|4|35|9
+#International
+Chicken chow mein|chow mein;chowmein;chicken noodles|1 plate|500|25|60|17
+Instant noodles|maggi;knorr noodles;noodles|1 pack|380|8|52|15
+Khow suey|khao suey;khausa;khow suey noodles|1 bowl|550|25|60|23
+Chicken corn soup|corn soup|1 bowl|180|10|22|6
+Hot and sour soup|1 bowl|160|9|17|6
+Vegetable soup|veg soup|1 bowl|120|4|18|4
+Lentil soup|daal soup|1 bowl|200|12|30|4
+Chicken manchurian|manchurian|1 cup|350|22|25|18
+Chilli chicken|chili chicken|1 cup|360|25|18|21
+Sweet and sour chicken|1 cup|400|20|40|17
+Kung pao chicken|1 cup|380|26|16|24
+Pasta alfredo|alfredo pasta;white sauce pasta;alfredo|1 plate|650|25|65|32
+Spaghetti bolognese|bolognese;spaghetti|1 plate|550|28|65|19
+Pasta arrabbiata|red sauce pasta;pasta|1 plate|450|14|72|11
+Mac and cheese|macaroni cheese;macaroni|1 cup|400|15|45|18
+Lasagna|lasagne|1 piece|450|25|35|23
+Caesar salad|chicken caesar salad|1 bowl|400|28|15|26
+Grilled chicken salad|chicken salad|1 bowl|300|30|12|14
+Hummus|houmous|2 tbsp|70|2|4|5
+Falafel|falafels|3 pieces|170|6|16|9
+Doner kabab|doner;turkish kabab|1 wrap|600|30|50|30
+Sushi|maki;sushi roll|6 pieces|300|10|50|6
+Tacos|taco|2 tacos|340|16|30|17
+Burrito|1 burrito|650|28|80|23
+Fish and chips|1 plate|800|35|80|38
+Steak|beef steak|200 g|500|50|0|33
+#Sweets
+Gulab jamun|gulab jaman;gulabjamun|1 piece|150|2|25|5
+Rasgulla|rasgullah;rasgulay|1 piece|120|3|24|1.5
+Ras malai|rasmalai|1 piece|180|6|20|8
+Barfi|burfi|1 piece|150|3|20|7
+Ladoo|laddu;laddoo;motichoor ladoo|1 ladoo|180|3|22|9
+Jalebi|jalebis;jalaibi|2 pieces|300|2|45|13
+Gajar halwa|gajar ka halwa;carrot halwa|1 cup|450|8|55|22
+Suji halwa|sooji halwa;semolina halwa;halwa|1 cup|500|6|65|25
+Kheer|rice kheer;rice pudding|1 cup|300|8|45|10
+Firni|phirni|1 bowl|250|7|38|8
+Sheer khurma|sheer khorma;seviyan;sevaiyan|1 cup|420|11|55|18
+Falooda|1 glass|450|9|70|15
+Kulfi|kulfa|1 kulfi|200|5|22|10
+Ice cream|icecream|1 scoop|140|2|17|7
+Chocolate cake|cake;cake slice|1 slice|350|4|50|16
+Cupcake|cup cake|1 cupcake|240|2|35|10
+Brownie|brownies|1 piece|230|3|30|11
+Doughnut|donut;donuts;doughnuts|1 doughnut|260|4|31|14
+Cookies|cookie|2 cookies|160|2|22|7
+Biscuits|biscuit|3 biscuits|140|2|19|6
+Custard|1 cup|260|8|40|7
+Trifle|1 cup|320|6|45|13
+Shahi tukray|shahi tukda|1 piece|350|6|40|18
+Sohan halwa|1 piece|150|2|18|8
+Patisa|1 piece|160|2|20|8
+Chocolate bar|chocolate|1 bar (50 g)|260|3|30|14
+Cheesecake|1 slice|400|7|32|27
+Rabri|rabdi|half cup|250|8|22|14
+Lab e shireen|labe shireen|1 cup|300|6|45|11
+#Drinks
+Kashmiri chai|pink tea;noon chai|1 cup|180|6|20|8
+Coffee with milk|milk coffee|1 cup|80|4|8|3.5
+Cappuccino|1 regular|130|7|12|6
+Latte|cafe latte|1 regular|190|10|15|10
+Cold coffee|iced coffee|1 glass|220|6|30|8
+Hot chocolate|1 cup|200|8|27|7
+Banana milkshake|banana shake|1 glass|300|9|50|8
+Mango milkshake|mango shake|1 glass|320|8|55|8
+Chocolate milkshake|chocolate shake|1 glass|380|10|55|13
+Strawberry milkshake|strawberry shake|1 glass|320|9|50|9
+Salted lassi|namkeen lassi;chaas;buttermilk|1 glass|110|7|9|5
+Orange juice|fresh orange juice|1 glass|110|2|26|0.5
+Apple juice|1 glass|115|0|28|0
+Juice box|juice pack;packaged juice|1 pack (200 ml)|100|0|25|0
+Sugarcane juice|ganne ka ras;ganna juice|1 glass|180|0|45|0
+Lemonade|nimbu pani;shikanjvi;lemon soda|1 glass|100|0|25|0
+Rooh afza|rooh afza sharbat;sharbat|1 glass (with water)|100|0|25|0
+Rooh afza with milk|rooh afza doodh;milk rooh afza|1 glass|250|8|35|8
+Tang|tang drink|1 glass|90|0|23|0
+Energy drink|red bull;sting|1 can|110|0|27|0
+Diet soda|diet coke;coke zero;pepsi max;diet pepsi;7up zero|1 can|1|0|0|0
+Coconut water|nariyal pani|1 glass|45|0.5|9|0.5
+Protein shake|whey shake;whey protein;protein powder|1 scoop with water|120|24|3|1.5
+Smoothie|fruit smoothie|1 glass|200|4|40|2
+Badam milk|badam doodh|1 glass|250|9|30|10
+Almond milk|unsweetened almond milk|1 cup|35|1|1.5|2.5
+Haldi doodh|turmeric milk;haldi milk|1 glass|170|8|13|9
+#Fruits & nuts
+Guava|amrood|1 medium|70|2.5|14|1
+Grapes|angoor|1 cup|105|1|27|0
+Watermelon|tarbooz|1 cup|45|1|11|0
+Melon|kharbooza;cantaloupe|1 cup|55|1|13|0.3
+Papaya|papita|1 cup|60|0.5|15|0
+Pomegranate|anar|1 cup seeds|145|3|33|2
+Pear|nashpati|1 medium|100|0.5|27|0
+Peach|aru|1 medium|60|1|14|0.4
+Plums|plum;aloo bukhara|2 plums|60|1|15|0.4
+Apricots|apricot;khubani|3 apricots|50|1.5|12|0.4
+Strawberries|strawberry|1 cup|50|1|12|0.5
+Cherries|cherry|1 cup|90|1.5|22|0.3
+Lychee|litchi;lychees|10 lychees|65|1|16|0.4
+Chikoo|sapodilla;cheeku|1 medium|140|0.7|34|1.9
+Pineapple|ananas|1 cup|80|1|22|0
+Kiwi|1 kiwi|45|1|11|0.4
+Avocado|half avocado|120|1.5|6|11
+Jamun|black plum|1 cup|80|1|21|0
+Mulberries|shahtoot|1 cup|60|2|14|0.5
+Persimmon|japani phal|1 fruit|120|1|31|0.3
+Dried figs|anjeer|2 figs|95|1|24|0.4
+Raisins|kishmish|1 small handful (30 g)|90|1|24|0
+Mixed nuts|dry fruits;dry fruit;mixed dry fruit|1 handful (30 g)|180|5|8|15
+Walnuts|akhrot|5 halves|100|2|2|10
+Cashews|kaju|10 cashews|90|3|5|7
+Pistachios|pista|20 pistachios|80|3|4|6.5
+Peanuts|moongphali;mungphali|1 handful (30 g)|170|7|5|14
+Peanut butter|1 tbsp|95|4|3|8
+#Dairy & protein
+Plain paneer|paneer cubes|100 g|300|18|4|24
+Cheese slice|cheese|1 slice|70|4|1|5.5
+Cheddar cheese|cheddar|30 g|120|7|0.4|10
+Mozzarella|30 g|85|6|1|6.5
+Cream cheese|1 tbsp|50|1|1|5
+Low fat milk|skim milk;skimmed milk;low-fat milk|1 cup|90|8|12|1
+Chocolate milk|flavoured milk;flavored milk|1 glass|200|8|30|5
+Tuna|canned tuna;tuna can|1 can (120 g)|130|29|0|1
+Boiled chickpeas|chickpeas boiled;boiled chana;ublay chanay|1 cup|270|15|45|4
+Tofu|100 g|145|16|3|9
+Egg whites|egg white|2 egg whites|35|7|0.5|0
+Roast chicken leg|chicken leg;roast chicken|1 leg|250|28|0|15
+Prawns|shrimp|100 g|100|24|0|0.3
+#Sides & sauces
+Raita|1 cup|120|5|9|6.5
+Chutney|green chutney;imli chutney;podina chutney|1 tbsp|20|0|5|0
+Achar|pickle;mango pickle|1 tbsp|60|0|2|6
+Ketchup|tomato ketchup|1 tbsp|20|0|5|0
+Mayonnaise|mayo|1 tbsp|95|0|0|10.5
+Desi ghee|ghee|1 tbsp|120|0|0|13.5
+Fresh cream|cream;malai|1 tbsp|50|0.3|0.5|5.3
+Garlic sauce|garlic mayo|1 tbsp|80|0|1|8.5
+Chilli sauce|hot sauce;chili sauce|1 tbsp|20|0|4|0
+Papad|papadum;papar|1 papad|40|2|6|1`;
+const simpleKey = k => k.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+let PRODUCTS = [];   // packaged foods sold in Pakistan, loaded from products.json
+const DISH_CATS = [];
+const DISHES = (() => {
+  const out = []; let cat = "";
+  for(const line of DISH_TEXT.split("\n")){
+    if(!line.trim()) continue;
+    if(line.startsWith("#")){ cat = line.slice(1).trim(); DISH_CATS.push(cat); continue; }
+    const parts = line.split("|");
+    const [name, aliases] = parts.length === 7 ? parts : [parts[0], ""];
+    const [unit, kcal, pr, cb, ft] = parts.slice(-5);
+    out.push({id:"d" + out.length, name, unit, kcal:+kcal, p:+pr, c:+cb, f:+ft, cat, dish:true,
+      keys:[name, ...aliases.split(";")].map(simpleKey).filter(Boolean)});
+  }
+  return out;
+})();
+// Raw ingredients for your own recipes: "Name|other names|kcal per 100 g|protein|carbs|fat|unit=grams,…"
+const ING_TEXT = `Cooking oil|oil;vegetable oil;canola oil;olive oil;sunflower oil|884|0|0|100|tbsp=13.6,tsp=4.5,cup=218
+Desi ghee|ghee|900|0|0|100|tbsp=13,tsp=4.3,cup=205
+Butter|makhan|717|0.9|0.1|81|tbsp=14,tsp=4.7
+Wheat flour (atta)|atta;whole wheat flour|340|13|72|2.5|cup=120,tbsp=8
+White flour (maida)|maida;all purpose flour;plain flour|364|10|76|1|cup=125,tbsp=8
+Gram flour (besan)|besan;chickpea flour|387|22|58|6.7|cup=92,tbsp=6
+Semolina (suji)|suji;sooji;semolina|360|13|73|1|cup=167,tbsp=10
+Cornflour|corn starch;cornstarch|381|0.3|91|0.1|tbsp=8,tsp=2.7
+Rice, uncooked|rice;basmati rice;chawal|360|7|79|0.6|cup=185
+Rice, cooked|boiled rice;cooked rice|130|2.7|28|0.3|cup=158
+Brown rice, uncooked|brown rice|370|7.5|77|2.7|cup=185
+Oats|rolled oats;oatmeal|389|17|66|7|cup=81,tbsp=5
+Pasta, uncooked|pasta;spaghetti;macaroni|371|13|75|1.5|cup=100
+Vermicelli (seviyan)|seviyan;sevian;vermicelli|350|11|75|1.5|cup=75
+Bread|bread slice|265|9|49|3.2|slice=30
+Lentils, dry|daal;masoor;moong;lentils|353|25|60|1.1|cup=192,tbsp=12
+Chana daal, dry|chana daal;split chickpeas|360|20|60|5|cup=190
+Chickpeas, dry|chana;kabuli chana;chickpeas|364|19|61|6|cup=200
+Chickpeas, boiled|boiled chana;canned chickpeas|164|8.9|27|2.6|cup=164
+Kidney beans, boiled|rajma;kidney beans|127|8.7|22.8|0.5|cup=177
+Chicken breast, raw|chicken breast|120|22.5|0|2.6|piece=170
+Chicken with bone, raw|chicken;chicken pieces;whole chicken|150|18|0|8.5|kg=1000
+Chicken thigh, raw|chicken thigh;chicken leg|121|19.7|0|4.1|piece=100
+Chicken mince, raw|chicken keema;chicken mince|143|17.4|0|8.1|cup=225
+Mutton, raw|mutton;goat meat;gosht;lamb|143|20|0|7|kg=1000
+Beef, raw|beef|200|19|0|13|kg=1000
+Beef mince, raw|keema;mince;ground beef;beef mince|254|17|0|20|cup=225
+Fish, raw|fish;white fish|90|19|0|1.5|piece=150
+Prawns, raw|prawns;shrimp;jhinga|85|20|0|0.5|cup=145
+Eggs|egg;anda|143|12.6|0.7|9.5|piece=50
+Milk, whole|milk;doodh|61|3.2|4.8|3.3|cup=244,glass=250,tbsp=15
+Milk, low fat|low fat milk;skim milk|42|3.4|5|1|cup=245
+Yogurt (dahi)|yogurt;dahi;yoghurt|61|3.5|4.7|3.3|cup=245,tbsp=15
+Cream|fresh cream;malai|340|2|3|36|tbsp=15,cup=238
+Paneer|cottage cheese|321|25|3.6|25|cup=130
+Cheddar cheese|cheese;cheddar|403|25|1.3|33|slice=20,cup=113
+Mozzarella|mozzarella cheese|300|22|2.2|22|cup=112
+Condensed milk|milkmaid|321|7.9|54|8.7|tbsp=20,cup=306
+Khoya|mawa;khoa|421|15|25|30|cup=150
+Milk powder|whole milk powder;nido|496|26|38|27|tbsp=7
+Potato|aloo;potatoes|77|2|17|0.1|piece=150,cup=150
+Onion|piyaz;onions|40|1.1|9.3|0.1|piece=110,cup=160
+Tomato|tamatar;tomatoes|18|0.9|3.9|0.2|piece=120,cup=180
+Spinach|palak|23|2.9|3.6|0.4|cup=30
+Peas|matar|81|5.4|14.5|0.4|cup=145
+Carrot|gajar;carrots|41|0.9|9.6|0.2|piece=60,cup=128
+Cauliflower|gobi|25|1.9|5|0.3|cup=100
+Cabbage|band gobi|25|1.3|5.8|0.1|cup=90
+Okra|bhindi|33|1.9|7.5|0.2|cup=100
+Eggplant|baingan;brinjal|25|1|5.9|0.2|cup=82
+Bell pepper|shimla mirch;capsicum|26|1|6|0.3|piece=120
+Cucumber|kheera|15|0.7|3.6|0.1|piece=200
+Green chilli|hari mirch|40|2|9.5|0.2|piece=5
+Garlic|lehsan|149|6.4|33|0.5|tsp=3,piece=3
+Ginger|adrak|80|1.8|18|0.8|tsp=2
+Mushrooms|khumbi|22|3.1|3.3|0.3|cup=70
+Sweet corn|corn;makai|86|3.3|19|1.4|cup=145
+Bottle gourd|lauki;kaddu|14|0.6|3.4|0|cup=116
+Mixed vegetables|vegetables|65|2.6|13|0.3|cup=150
+Sugar|cheeni;chini|387|0|100|0|tsp=4.2,tbsp=12.5,cup=200
+Jaggery (gur)|gur;shakkar|383|0.4|98|0.1|tbsp=15
+Honey|shehad|304|0.3|82|0|tbsp=21,tsp=7
+Dates|khajoor|282|2.5|75|0.4|piece=8
+Raisins|kishmish|299|3.1|79|0.5|tbsp=9
+Almonds|badam|579|21|22|50|piece=1.2,cup=143
+Cashews|kaju|553|18|30|44|piece=1.5,cup=137
+Walnuts|akhrot|654|15|14|65|cup=117
+Peanuts|moongphali|567|26|16|49|cup=146
+Pistachios|pista|560|20|28|45|cup=123
+Desiccated coconut|coconut|660|6.9|24|65|tbsp=5
+Coconut milk|nariyal doodh|230|2.3|5.5|24|cup=240
+Banana|kela|89|1.1|23|0.3|piece=118
+Apple|saib|52|0.3|14|0.2|piece=182
+Mango|aam|60|0.8|15|0.4|cup=165
+Chocolate|chocolate chips|500|5|60|28|tbsp=10
+Cocoa powder|cocoa|228|20|58|14|tbsp=5
+Ketchup|tomato ketchup|112|1.7|26|0.1|tbsp=17
+Mayonnaise|mayo|680|1|0.6|75|tbsp=14
+Soy sauce|53|8|4.9|0.6|tbsp=16
+Tomato paste|82|4.3|19|0.5|tbsp=16
+Spices|masala;spice mix;salt;pepper;haldi;mirch|300|10|50|10|tsp=2
+Water|pani|0|0|0|0|cup=240`;
+const INGREDIENTS = ING_TEXT.split("\n").map((line, i) => {
+  const parts = line.split("|");
+  const [name, aliases] = parts.length === 7 ? parts : [parts[0], ""];
+  const [k, pr, cb, ft, units] = parts.slice(-5);
+  return {i, name, k100:+k, p100:+pr, c100:+cb, f100:+ft, units:Object.fromEntries(units.split(",").map(u => { const [a, b] = u.split("="); return [a, +b]; })),
+    keys:[name, ...aliases.split(";")].map(simpleKey).filter(Boolean)};
+});
 const MEAL_PLANS = [
   {name:"Desi balanced day", meals:[
     ["Breakfast","2 boiled eggs, 1 chapati, tea without sugar",280],
@@ -2169,13 +2626,18 @@ function renderFood(){
 
     </div><div class="col">
     <div class="card" id="quickAdd">
-      <div class="card-head"><h3>Quick add</h3><button class="btn ghost sm" data-action="addFood">+ Custom food</button></div>
-      <label class="search">${I.search}<input id="foodSearch" type="search" placeholder="Search foods" autocomplete="off" aria-label="Search foods" value="${esc(q)}"></label>
-      ${S.myFoods.length ? `<span class="eyebrow">Your foods</span><div class="foods">${S.myFoods.map((f,i)=>`<button class="food mine" data-action="myFood" data-i="${i}" data-name="${esc(f.name.toLowerCase())}"><b>${esc(f.name)}</b><span class="num">${f.kcal} kcal</span></button>`).join("")}</div><span class="eyebrow">Common foods</span>` : ""}
-      <div class="foods">${FOODS.map((f,i)=>`<button class="food" data-action="quickFood" data-i="${i}" ${i >= 12 ? 'data-more="1"' : ""} data-name="${esc((f.name+" "+f.keys.join(" ")).toLowerCase())}"><b>${f.name}</b><span class="num">${f.unit} · ${f.kcal} kcal</span></button>`).join("")}</div>
-      <button class="btn ghost sm" id="moreFoods" data-action="moreFoods">${foodsOpen ? "Show fewer" : `Show all ${FOODS.length} foods`}</button>
-      <p class="empty" id="noFood" hidden>No match. Use “+ Custom food” to add it with its calories.</p>
-      <p class="small muted">Calories are typical home-portion estimates.</p>
+      <div class="card-head"><h3>Add food</h3><span class="row" style="gap:4px;flex-wrap:nowrap"><button class="btn ghost sm" data-action="recipeNew">+ Recipe</button><button class="btn ghost sm" data-action="addFood">+ Custom</button></span></div>
+      <label class="search">${I.search}<input id="foodSearch" type="search" placeholder="Search dishes, foods and products" autocomplete="off" aria-label="Search dishes, foods and products" value="${esc(q)}"></label>
+      <div class="chips" role="group" aria-label="Browse">${["All", ...DISH_CATS, "Products"].map(c => `<button type="button" class="chip" data-action="foodCat" data-c="${esc(c)}" aria-pressed="${(foodCat || "All") === c}">${c}</button>`).join("")}</div>
+      <div id="foodHome">
+        ${(S.recipes || []).length ? `<span class="eyebrow">Your recipes</span><div class="foods">${S.recipes.map((r,i)=>`<button class="food mine" data-action="pickFood" data-ref="r:${i}"><b>${esc(r.name)}</b><span class="num">1 serving · ${r.kcal} kcal</span></button>`).join("")}</div>` : ""}
+        ${S.myFoods.length ? `<span class="eyebrow">Your foods</span><div class="foods">${S.myFoods.map((f,i)=>`<button class="food mine" data-action="myFood" data-i="${i}" data-name="${esc(f.name.toLowerCase())}"><b>${esc(f.name)}</b><span class="num">${f.kcal} kcal</span></button>`).join("")}</div>` : ""}
+        <span class="eyebrow">Common foods</span>
+        <div class="foods">${FOODS.map((f,i)=>`<button class="food" data-action="quickFood" data-i="${i}" ${i >= 12 ? 'data-more="1"' : ""} data-name="${esc((f.name+" "+f.keys.join(" ")).toLowerCase())}"><b>${f.name}</b><span class="num">${f.unit} · ${f.kcal} kcal</span></button>`).join("")}</div>
+        <button class="btn ghost sm" id="moreFoods" data-action="moreFoods">${foodsOpen ? "Show fewer" : `Show all ${FOODS.length} foods`}</button>
+      </div>
+      <div id="foodResults" hidden></div>
+      <p class="small muted" id="foodNote">${fmt(FOODS.length + DISHES.length)} dishes and foods, plus ${PRODUCTS.length ? fmt(PRODUCTS.length) : "hundreds of"} packaged products sold in Pakistan. Dish calories are typical home portions. Product calories are from the label, via <a href="https://openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ODbL).</p>
     </div>
 
     ${isPro() ? "" : `<div class="card">
@@ -2197,13 +2659,215 @@ function renderFood(){
     </div></div>`;
   filterFoods(q);
 }
-let foodsOpen = false;
+let foodsOpen = false, foodCat = "", foodShow = 40, offItems = [], offFor = "";
+/* ---------- finding food: your foods, dishes, products, and Open Food Facts online ---------- */
+let foodPoolCache = null, foodPoolKey = "";
+function foodPool(){
+  const key = S.myFoods.length + ":" + (S.recipes || []).length + ":" + PRODUCTS.length + ":" + S.myFoods.map(f => f.name).join("|");
+  if(foodPoolCache && foodPoolKey === key) return foodPoolCache;
+  const pool = [], add = (ref, f, cat, words) => pool.push({ref, name:f.name, unit:f.unit || "1 serving", kcal:f.kcal, cat, nm:canonText(simpleKey(f.name)), hay:" " + canonText(simpleKey(words)) + " "});
+  (S.recipes || []).forEach((r, i) => add("r:" + i, r, "Your recipes", r.name));
+  S.myFoods.forEach((f, i) => add("m:" + i, f, "Your foods", f.name));
+  FOODS.forEach((f, i) => add("f:" + i, f, "Everyday", f.name + " " + f.keys.join(" ")));
+  DISHES.forEach((f, i) => add("d:" + i, f, f.cat, f.name + " " + f.keys.join(" ")));
+  PRODUCTS.forEach((f, i) => add("p:" + i, f, "Products", f.name));
+  foodPoolCache = pool; foodPoolKey = key;
+  return pool;
+}
+// Every word you type must start a word in the food's name or other names; exact and leading matches come first
+function searchFoods(q, cat){
+  let pool = foodPool();
+  if(cat) pool = pool.filter(x => x.cat === cat);
+  const nq = canonText(simpleKey(q)); if(!nq) return pool;
+  const words = nq.split(" "), rank = {r:0, m:1, f:2, d:3, p:4};
+  const out = [];
+  for(const x of pool){
+    if(!words.every(w => x.hay.includes(" " + w))) continue;
+    let sc = x.nm === nq ? 1000 : x.nm.startsWith(nq) ? 500 : (" " + x.nm).includes(" " + nq) ? 300 : 0;
+    if(x.hay.includes(" " + nq + " ")) sc += 200;
+    out.push([sc - rank[x.ref[0]] * 20 - x.nm.length * 0.5, x]);
+  }
+  return out.sort((a, b) => b[0] - a[0]).map(o => o[1]);
+}
+const foodRow = x => `<button type="button" class="fitem" data-action="pickFood" data-ref="${x.ref}"><span class="fi-main"><b>${esc(x.name)}</b><span>${esc(x.unit)}${x.cat && !foodCat ? ` · ${esc(x.cat)}` : ""}</span></span><span class="fi-k num">${fmt(x.kcal)}<small>kcal</small></span></button>`;
 function filterFoods(q){
-  q = (q||"").trim().toLowerCase();
-  let shown = 0;
-  $$("#quickAdd .food").forEach(b => { const ok = q ? b.dataset.name.includes(q) : (foodsOpen || !b.dataset.more); b.hidden = !ok; if(ok) shown++; });
-  const nf = $("#noFood"); if(nf) nf.hidden = shown > 0;
-  const mb = $("#moreFoods"); if(mb) mb.hidden = !!q;
+  q = (q || "").trim();
+  const home = $("#foodHome"), res = $("#foodResults"); if(!home || !res) return;
+  $$('#quickAdd .food[data-more]').forEach(b => b.hidden = !foodsOpen);
+  const active = !!(q || foodCat);
+  home.hidden = active; res.hidden = !active;
+  $$('[data-action="foodCat"]').forEach(b => b.setAttribute("aria-pressed", (foodCat || "All") === b.dataset.c));
+  if(!active) return;
+  if(!PRODUCTS.length) loadProducts();
+  const list = searchFoods(q, foodCat), shown = list.slice(0, foodShow);
+  const code = q.replace(/\s/g, ""), online = q.length >= 2 ? (/^\d{8,14}$/.test(code) ? `Look up barcode ${code}` : `Search online for “${q}”`) : "";
+  res.innerHTML = `
+    ${shown.length ? `<div class="fres">${shown.map(foodRow).join("")}</div>` : `<p class="empty">${q ? `Nothing saved for “${esc(q)}” yet.` : "Nothing here yet."}</p>`}
+    ${list.length > shown.length ? `<button type="button" class="btn ghost sm" data-action="foodMore">Show ${Math.min(40, list.length - shown.length)} more</button>` : ""}
+    ${online ? `<button type="button" class="btn soft block wrap" data-action="offSearch">${I.search}<span>${esc(online)}</span></button>` : ""}
+    <div id="foodOnline">${offFor && offFor === q ? offRowsHTML() : ""}</div>
+    ${q ? `<button type="button" class="btn ghost sm" data-action="addFood" data-name="${esc(q)}">Add “${esc(q)}” yourself</button>` : ""}`;
+}
+function foodByRef(ref){
+  const [t, i] = String(ref).split(":"), n = +i;
+  const pick = (x, extra) => x ? {...x, ...extra} : null;
+  if(t === "f") return pick(FOODS[n], {src:"Everyday food"});
+  if(t === "d") return pick(DISHES[n], {src:(DISHES[n] || {}).cat});
+  if(t === "p") return pick(PRODUCTS[n], {src:"Product", remember:true});
+  if(t === "m") return pick(S.myFoods[n], {unit:"1 serving", src:"Your food"});
+  if(t === "r") return pick((S.recipes || [])[n], {unit:"1 serving", src:"Your recipe", recipe:true, ri:n});
+  if(t === "o") return pick(offItems[n], {src:"Open Food Facts", remember:true});
+  return null;
+}
+// How much did you have?
+let portion = null;
+function portionSheet(ref){
+  const f = foodByRef(ref); if(!f) return;
+  portion = {f, s:1, g:null};
+  const byWeight = f.k100 != null;
+  openSheet({title:esc(f.name), kind:"portion", body:`
+    <p class="small muted">${esc(f.unit)} · ${fmt(f.kcal)} kcal${f.src ? ` · ${esc(f.src)}` : ""}</p>
+    <span class="eyebrow">How much?</span>
+    <div class="seg" role="group" aria-label="Servings">${[0.5, 1, 1.5, 2, 3].map(x => `<button type="button" data-action="portion" data-s="${x}" aria-pressed="${x === 1}">${fmtQ(x)}</button>`).join("")}</div>
+    ${byWeight ? `<label class="f" for="pGrams">Or weigh it (grams or ml)<input id="pGrams" type="number" inputmode="decimal" min="1" max="5000" placeholder="${f.g || 100}"></label>` : ""}
+    <div class="ptotal"><b class="num" id="pKcal"></b> kcal${isPro() && f.p != null ? `<span class="small muted" id="pMac"></span>` : ""}</div>
+    <button type="button" class="btn primary block" data-action="logPortion">${I.plus}Log it</button>
+    ${f.recipe ? `<div class="grid2"><button type="button" class="btn" data-action="recipeEdit" data-i="${f.ri}">Edit recipe</button><button type="button" class="btn" data-action="recipeDel" data-i="${f.ri}">Delete recipe</button></div>` : ""}`});
+  updPortion();
+}
+function portionAmount(){
+  const f = portion.f;
+  if(portion.g && f.k100 != null) return {kcal:f.k100 * portion.g / 100, s:portion.g / (f.g || 100), label:`(${fmt(portion.g)} g)`};
+  return {kcal:f.kcal * portion.s, s:portion.s, label:portion.s === 1 ? "" : `×${fmtQ(portion.s)}`};
+}
+function updPortion(){
+  if(!portion) return;
+  const a = portionAmount(), m = macrosOf(portion.f, a.s);
+  setText("#pKcal", fmt(Math.round(a.kcal)));
+  if(m) setText("#pMac", ` · P ${Math.round(m.p)} g${m.c != null ? ` · C ${Math.round(m.c)} g` : ""}${m.f != null ? ` · F ${Math.round(m.f)} g` : ""}`);
+}
+function logPortion(){
+  const a = portionAmount(), f = portion.f, name = a.label ? `${f.name} ${a.label}` : f.name;
+  withUndo(() => addFood(name, a.kcal, !!f.remember && !a.label, macrosOf(f, a.s)));
+  closeSheet(); renderFood(); renderToday(); renderHeader();
+  toast(`Added ${name} · ${leftLine()}`, {undo:true});
+}
+// Packaged foods sold in Pakistan, from Open Food Facts (products.json, refreshed with tools/build_products.py)
+let productsLoading = null, productsUpdated = "";
+function loadProducts(){
+  if(PRODUCTS.length || productsLoading) return productsLoading;
+  productsLoading = fetch("products.json").then(r => r.ok ? r.json() : null).then(d => {
+    if(!d || !Array.isArray(d.items)) return;
+    PRODUCTS = d.items.map(([name, kcal, unit, pr, cb, ft, code, k100, g]) => ({name, kcal, unit, p:pr, c:cb, f:ft, code, k100, g, grams:g, product:true, cat:"Products", key:canonText(normalize(name))}));
+    productsUpdated = d.updated || "";
+    const note = $("#foodNote"); if(note) note.innerHTML = note.innerHTML.replace(/plus [\d,]+|plus hundreds of/, `plus ${fmt(PRODUCTS.length)}`);
+    const box = $("#foodSearch"); if(box && (box.value.trim() || foodCat)) filterFoods(box.value);
+  }).catch(() => {}).finally(() => { productsLoading = null; });
+  return productsLoading;
+}
+// Any other product, live from Open Food Facts: new launches show up as soon as someone adds them there
+const OFF_FIELDS = "code,product_name,product_name_en,brands,nutriments,serving_size,serving_quantity";
+const NOT_FOR_US = /\b(beer|lager|ale|stout|whisk(?:e)?y|vodka|rum|gin|wine|brandy|liquor|brewer(?:y|ys|ies)|alcohol(?:ic)?|pork|bacon|ham|lard|infant|formula|baby)\b/i;
+function offItem(p){
+  const tidy = x => String(x || "").replace(/_/g, " ").replace(/\s+/g, " ").trim();
+  let name = tidy(p.product_name_en || p.product_name);
+  if(!name || /^[\d\W]+$/.test(name)) return null;
+  const b0 = Array.isArray(p.brands) ? (p.brands[0] || "") : String(p.brands || "").split(",")[0];
+  const brand = tidy(b0.replace(/^[a-z]{2}:/, ""));
+  if(NOT_FOR_US.test(name) || NOT_FOR_US.test(brand)) return null;
+  const n = p.nutriments || {}, num = v => { const x = parseFloat(v); return isFinite(x) ? x : null; };
+  let k100 = num(n["energy-kcal_100g"]);
+  if(k100 == null && num(n.energy_100g) != null) k100 = num(n.energy_100g) / 4.184;
+  if(k100 == null || k100 < 0 || k100 > 920) return null;
+  let g = num(p.serving_quantity), unit = "100 g";
+  if(g && g >= 1 && g <= 500 && k100 * g / 100 <= 900) unit = tidy(p.serving_size || `${g} g`).replace(/(\d+)\.0(?!\d)/g, "$1").slice(0, 28); else g = 100;
+  const flat = x => x.toLowerCase().replace(/[^a-z0-9]/g, "");
+  if(brand && !brand.includes("-") && !flat(name).includes(flat(brand))) name = `${brand} ${name}`;
+  const per = k => { const v = num(n[k]); return v == null ? null : r1(v * g / 100); };
+  return {name:name.slice(0, 60), kcal:Math.round(k100 * g / 100), unit, k100:r1(k100), g, grams:g, p:per("proteins_100g"), c:per("carbohydrates_100g"), f:per("fat_100g"), code:p.code || ""};
+}
+function offRowsHTML(){
+  if(!offItems.length) return `<p class="empty">Open Food Facts doesn't have that yet. Add it yourself below, or add the product at openfoodfacts.org so everyone gets it.</p>`;
+  return `<span class="eyebrow">From Open Food Facts</span><div class="fres">${offItems.map((x, i) => foodRow({...x, ref:"o:" + i, cat:""})).join("")}</div>`;
+}
+async function offSearch(q){
+  const box = () => $("#foodOnline");
+  if(!box()) return;
+  if(!navigator.onLine){ box().innerHTML = `<p class="empty">You're offline. Connect to the internet to search online.</p>`; return; }
+  box().innerHTML = `<p class="small muted">Searching Open Food Facts…</p>`;
+  const code = q.replace(/\s/g, "");
+  try{
+    let hits = [];
+    if(/^\d{8,14}$/.test(code)){
+      const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=${OFF_FIELDS}`);
+      const j = await r.json(); if(j && j.product) hits = [j.product];
+    } else {
+      const r = await fetch(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&page_size=30&fields=${OFF_FIELDS}`);
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      hits = (await r.json()).hits || [];
+    }
+    offItems = hits.map(offItem).filter(Boolean); offFor = q;
+    if(box() && (($("#foodSearch") || {}).value || "").trim() === q) box().innerHTML = offRowsHTML();
+  }catch(e){
+    if(box()) box().innerHTML = `<p class="empty">Couldn't reach Open Food Facts just now. Try again in a moment.</p>`;
+  }
+}
+// Your own recipes: add the ingredients, get calories per serving
+let rcp = null;
+function recipeSheet(i = null){
+  const r = i != null ? (S.recipes || [])[i] : null;
+  rcp = r ? {i, name:r.name, servings:r.servings, items:r.items.map(x => ({...x}))} : {i:null, name:"", servings:4, items:[]};
+  openSheet({title: r ? "Edit recipe" : "New recipe", kind:"recipe", body:`
+    <label class="f" for="rName">Recipe name<input id="rName" type="text" maxlength="40" placeholder="e.g. Ammi's chicken karahi" value="${esc(rcp.name)}"></label>
+    <label class="f" for="rServ">How many servings does it make?<input id="rServ" type="number" inputmode="numeric" min="1" max="60" value="${rcp.servings}"></label>
+    <span class="eyebrow">Ingredients</span>
+    <div id="rItems"></div>
+    <label class="search">${I.search}<input id="rFind" type="search" placeholder="Add an ingredient: chicken, oil, onion…" autocomplete="off" aria-label="Add an ingredient"></label>
+    <div id="rSug" class="chips wrap"></div>
+    <div class="ptotal" id="rTotal"></div>
+    <div class="grid2"><button type="button" class="btn" data-action="recipeSave">Save recipe</button><button type="button" class="btn primary" data-action="recipeSaveLog">Save and log 1 serving</button></div>`});
+  renderRecipe();
+}
+const ingGrams = it => it.amt * (it.unit === "g" ? 1 : (INGREDIENTS[it.ing].units[it.unit] || 0));
+function recipeTotals(){
+  let k = 0, pr = 0, cb = 0, ft = 0;
+  for(const it of rcp.items){ const ing = INGREDIENTS[it.ing], g = ingGrams(it) / 100; k += ing.k100 * g; pr += ing.p100 * g; cb += ing.c100 * g; ft += ing.f100 * g; }
+  const n = Math.max(1, Math.round(rcp.servings) || 1);
+  return {k, per:{kcal:Math.round(k / n), p:r1(pr / n), c:r1(cb / n), f:r1(ft / n)}};
+}
+function renderRecipe(){
+  const box = $("#rItems"); if(!box) return;
+  box.innerHTML = rcp.items.length ? rcp.items.map((it, j) => {
+    const ing = INGREDIENTS[it.ing], units = ["g", ...Object.keys(ing.units)];
+    return `<div class="ritem"><span class="ri-name">${esc(ing.name)}</span><input type="number" inputmode="decimal" min="0" step="any" value="${it.amt}" data-rj="${j}" class="ri-amt" aria-label="How much ${esc(ing.name)}"><select data-rj="${j}" class="ri-unit" aria-label="Unit for ${esc(ing.name)}">${units.map(u => `<option ${u === it.unit ? "selected" : ""}>${u}</option>`).join("")}</select><span class="ri-k num" id="rk${j}">${Math.round(ing.k100 * ingGrams(it) / 100)}</span><button type="button" class="x" data-action="rDel" data-j="${j}" aria-label="Remove ${esc(ing.name)}">${I.x}</button></div>`;
+  }).join("") : `<p class="small muted">Add what goes in, with amounts. Spices and water barely count.</p>`;
+  updRecipeTotal();
+}
+function updRecipeTotal(){
+  rcp.items.forEach((it, j) => setText("#rk" + j, String(Math.round(INGREDIENTS[it.ing].k100 * ingGrams(it) / 100))));
+  const t = recipeTotals(), el = $("#rTotal");
+  if(el) el.innerHTML = `<b class="num">${fmt(t.per.kcal)}</b> kcal a serving <span class="small muted">· ${fmt(Math.round(t.k))} kcal in all${isPro() ? ` · P ${t.per.p} g · C ${t.per.c} g · F ${t.per.f} g` : ""}</span>`;
+}
+function recipeSuggest(q){
+  const box = $("#rSug"); if(!box) return;
+  const nq = simpleKey(q);
+  const hits = nq ? INGREDIENTS.filter(x => x.keys.some(k => (" " + k).includes(" " + nq))).slice(0, 8) : [];
+  box.innerHTML = hits.map(x => `<button type="button" class="chip" data-action="rAdd" data-i="${x.i}">+ ${esc(x.name)}</button>`).join("");
+}
+function recipeSave(andLog){
+  const name = (($("#rName") || {}).value || "").trim();
+  if(!name){ toast("Give the recipe a name first."); $("#rName").focus(); return; }
+  if(!rcp.items.length){ toast("Add at least one ingredient."); $("#rFind").focus(); return; }
+  const t = recipeTotals(), servings = Math.max(1, Math.round(rcp.servings) || 1);
+  const rec = {id: rcp.i != null ? S.recipes[rcp.i].id : "r" + Date.now().toString(36), name, servings, items:rcp.items, kcal:t.per.kcal, p:t.per.p, c:t.per.c, f:t.per.f};
+  withUndo(() => {
+    S.recipes = S.recipes || [];
+    if(rcp.i != null) S.recipes[rcp.i] = rec; else S.recipes = [rec, ...S.recipes].slice(0, 60);
+    if(andLog) addFood(name, rec.kcal, false, {p:rec.p, c:rec.c, f:rec.f});
+    save();
+  });
+  closeSheet(); renderFood(); renderToday(); renderHeader();
+  toast(andLog ? `Saved ${name} and logged 1 serving · ${leftLine()}` : `Saved ${name}: ${rec.kcal} kcal a serving`, {undo:true});
 }
 
 function weightChart(){
@@ -3043,7 +3707,7 @@ function siriSheet(){
 }
 const HELP = [
   ["Water", ["Add a glass of water", "I drank 3 glasses", "Remove a glass of water"]],
-  ["Food", ["I had 2 rotis and daal", "Kellogg's Special K with a cup of milk", "Add half a cup of rice", "Chicken shawarma 450 calories", "Remove the last food"]],
+  ["Food", ["I had a plate of chicken biryani", "A bowl of nihari and 2 naan", "Search for Lays masala", "I had 2 rotis and daal", "Kellogg's Special K with a cup of milk", "Add half a cup of rice", "Chicken shawarma 450 calories", "Remove the last food"]],
   ["Reps", ["Add 20 squats", "Switch to push-ups", "One more", "Set the target to 30", "Reset the counter"]],
   ["Workouts", ["Start today's workout", "Show me kettlebell workouts", "Build a workout with a chair and a kettlebell", "Start my workout", "Start HIIT", "Start the kettlebell workout", "Start the stretch routine", "Start the chair exercises", "Start kegels", "Start side plank", "How do I do a burpee?", "What is a dead bug?", "Show me the exercises", "During a workout: pause, resume, skip, finish", "I walked for 30 minutes"]],
   ["Weight", ["My weight is 78.5", "I weigh 172 pounds", "Set my goal weight to 65"]],
@@ -3431,7 +4095,7 @@ function interpret(t, src){
   if((r = planCmd(t))) return r;
   if((r = statusCmd(t))) return r;
   if(QUESTION.test(t)) return null;
-  for(const fn of [navCmd, weightCmd, waterCmd, startCmd, activityCmd, counterCmd, foodCmd]){ r = fn(t, src); if(r) return r; }
+  for(const fn of [searchCmd, navCmd, weightCmd, waterCmd, startCmd, activityCmd, counterCmd, foodCmd]){ r = fn(t, src); if(r) return r; }
   return null;
 }
 function howToCmd(t){
@@ -3629,6 +4293,14 @@ function buildCmd(t){
   const pre = {}; if(gear.length || /no equipment|bodyweight/.test(t)) pre.gear = gear; if(focus.length) pre.focus = focus; if(min) pre.min = min;
   return {msg:"Here's a workout for you. Change anything you like.", next:() => builderSheet(pre), quiet:true};
 }
+function searchCmd(t){
+  const m = t.match(/^(search|find|look up|lookup|look for)( for)? (.+)$/); if(!m) return null;
+  const q = m[3].replace(/^(the )?(calories (in|of|for) )/, "").trim(); if(!q) return null;
+  return {msg:`Searching for ${q}.`, tab:"food", go:true, quiet:true, next:() => setTimeout(() => {
+    const box = $("#foodSearch"); if(!box) return;
+    box.value = q; foodCat = ""; foodShow = 40; filterFoods(q); box.scrollIntoView({block:"center", behavior:"smooth"});
+  }, 150)};
+}
 function startCmd(t, src){
   if(!/\b(start|begin|do|launch|play|go for|time for|ready for)\b/.test(t)) return null;
   // "start burpees" starts a quick set; "do burpees" is left to the rep counter, as before.
@@ -3741,20 +4413,41 @@ function counterCmd(t){
   }
   return null;
 }
+// Spellings people use for the same dish all match: kebab/kabab, qorma/korma, karhai/karahi, dal/daal…
+const CANON = dict({kebab:"kabab", kebabs:"kababs", kabob:"kabab", kebob:"kabab", kabobs:"kababs", qorma:"korma", karhai:"karahi", kadai:"karahi", kadhai:"karahi", karai:"karahi",
+  biriyani:"biryani", biriani:"biryani", briyani:"biryani", dhal:"daal", dal:"daal", pulav:"pulao", pilau:"pulao", pilaf:"pulao", nehari:"nihari", paye:"paya", payee:"paya",
+  qeema:"keema", kheema:"keema", qima:"keema", sheekh:"seekh", chappal:"chapli", alu:"aloo", aaloo:"aloo", ghosht:"gosht", gobhi:"gobi", bengan:"baingan", brinjal:"baingan",
+  channa:"chana", chanay:"chana", chane:"chana", parantha:"paratha", paranthas:"parathas", prata:"paratha", nan:"naan", naans:"naan", halva:"halwa", poori:"puri", pooris:"puris",
+  shwarma:"shawarma", shawerma:"shawarma", omelet:"omelette", omlet:"omelette", omlette:"omelette", yoghurt:"yogurt", chapatti:"chapati", rotti:"roti", sooji:"suji", seviyan:"sevaiyan"});
+const canonText = t => t.split(" ").map(w => CANON[w] || w).join(" ");
 let foodIdx = null, foodIdxKey = null;
 function foodIndex(){
-  const key = S.myFoods.map(f => f.name + ":" + f.kcal + ":" + f.p).join("|");
+  const key = S.myFoods.map(f => f.name + ":" + f.kcal + ":" + f.p).join("|") + "#" + (S.recipes || []).map(r => r.id + r.kcal).join("|") + "#" + PRODUCTS.length;
   if(foodIdx && foodIdxKey === key) return foodIdx;
-  const arr = [];
-  S.myFoods.forEach(f => {
-    const k = normalize(f.name); if(!k) return;
-    const food = {name:f.name, kcal:f.kcal, mine:true, p:f.p, c:f.c, f:f.f};
-    arr.push({k, food}); if(!k.endsWith("s")) arr.push({k: k + "s", food});
-  });
-  FOODS.forEach(f => f.keys.forEach(k => arr.push({k, food:f})));
+  const arr = [], seen = new Set();
+  const add = (k, food) => { k = canonText(k); if(!k || seen.has(k)) return; seen.add(k); arr.push({k, food}); };
+  const plural = (k, food) => { add(k, food); if(!k.endsWith("s")) add(k + "s", food); };
+  (S.recipes || []).forEach(r => plural(normalize(r.name), {name:r.name, kcal:r.kcal, mine:true, recipe:true, p:r.p, c:r.c, f:r.f, unit:"1 serving"}));
+  S.myFoods.forEach(f => { const k = normalize(f.name); if(k) plural(k, {name:f.name, kcal:f.kcal, mine:true, p:f.p, c:f.c, f:f.f}); });
+  FOODS.forEach(f => f.keys.forEach(k => add(k, f)));
+  DISHES.forEach(f => f.keys.forEach(k => plural(k, f)));
+  // a product counts when you say its brand and name ("lays masala"), never a single word that is also a dish
+  PRODUCTS.forEach(f => { const k = f.key; if(k && k.includes(" ")) add(k, f); });
   arr.sort((a, b) => b.k.length - a.k.length);
   foodIdx = arr.map(x => ({...x, parts:x.k.split(" ")})); foodIdxKey = key;
   return foodIdx;
+}
+// "a plate of rice", "a bowl of daal": about how many of the food's own servings that is
+const UNIT_ML = dict({cup:240, glass:250, mug:300, bowl:350, plate:500});
+const UNIT_WORD = dict({cup:"cup", cups:"cup", glass:"glass", glasses:"glass", mug:"mug", mugs:"mug", bowl:"bowl", bowls:"bowl", plate:"plate", plates:"plate"});
+const unitOf = f => ((f.unit || "").match(/^\s*[\d.]*\s*(cup|glass|mug|bowl|plate)/) || [])[1] || null;
+function unitBefore(tk, at){
+  for(let j = at - 1; j >= 0 && j >= at - 4; j--){
+    const w = tk[j];
+    if(UNIT_WORD[w]) return UNIT_WORD[w];
+    if(/^\d/.test(w) || !QSKIP.has(w)) return null;
+  }
+  return null;
 }
 // Words around food that are never a food themselves, and serving words to trim off unknown foods.
 const NOT_FOOD = new Set("sugar sugars salt pepper ice lemon masala spices spice and with without no plus then also or so but at in on from to after before during near by morning evening night afternoon yesterday tonight home office work house like little bit lot lots really very good nice delicious tasty healthy yummy fresh homemade some just only about around roughly approximately approx i ive im me my we our your his her their had have having ate eat eaten eating drank drink drinking log logged add added track record for breakfast lunch dinner supper snack snacks brunch iftar suhoor sehri today a an the of was is it that this these those calories calorie kcal kcals cal cals".split(" "));
@@ -3781,14 +4474,14 @@ function unknownFoods(tk, used){
   return out;
 }
 function findFoods(t){
-  const tk = t.split(" "), used = new Array(tk.length).fill(false), hits = [];
+  const tk = canonText(t).split(" "), used = new Array(tk.length).fill(false), hits = [];
   for(const {parts, food} of foodIndex()){
     for(let i = 0; i + parts.length <= tk.length; i++){
       let ok = true;
       for(let j = 0; j < parts.length; j++) if(tk[i+j] !== parts[j] || used[i+j]){ ok = false; break; }
       if(!ok) continue;
       for(let j = 0; j < parts.length; j++) used[i+j] = true;
-      hits.push({food, at:i, end:i + parts.length, q:qtyBefore(tk, i), before:tk[i-1] || ""});
+      hits.push({food, at:i, end:i + parts.length, q:qtyBefore(tk, i), said:unitBefore(tk, i), before:tk[i-1] || ""});
     }
   }
   hits.sort((a, b) => a.at - b.at);
@@ -3804,9 +4497,11 @@ function findFoods(t){
     let servings = h.q.n;
     if(h.q.grams) servings = h.food.grams ? h.q.n / h.food.grams : 1;
     else if(h.food.per && h.q.explicit) servings = h.q.n / h.food.per;
+    const own = unitOf(h.food);
+    if(!h.q.grams && own && h.said && h.said !== own) servings *= UNIT_ML[h.said] / UNIT_ML[own];
     found.push({...h, servings});
   }
-  found.unknown = unknownFoods(tk, used);
+  found.unknown = unknownFoods(t.split(" "), used);   // in the words you used, not our spellings
   return found;
 }
 function addFoodItem({food, servings}){
@@ -3949,7 +4644,20 @@ document.addEventListener("click", e => {
     case "quickFood": { const f = FOODS[+el.dataset.i]; if(!f) break; withUndo(() => addFood(f.name, f.kcal, false, macrosOf(f))); renderFood(); renderToday(); renderHeader(); toast(`Added ${f.name} · ${leftLine()}`, {undo:true}); break; }
     case "myFood": { const f = S.myFoods[+el.dataset.i]; if(!f) break; withUndo(() => addFood(f.name, f.kcal, true, macrosOf(f))); renderFood(); renderToday(); renderHeader(); toast(`Added ${f.name} · ${leftLine()}`, {undo:true}); break; }
     case "delFood": { const d = day(), i = +el.dataset.i, f = d.food[i]; if(!f) break; withUndo(() => { d.food.splice(i,1); save(); }); renderFood(); renderToday(); renderHeader(); toast(`Removed ${f.name}`, {undo:true}); break; }
-    case "addFood": customFoodSheet(); break;
+    case "addFood": customFoodSheet(el.dataset.name || ""); break;
+    case "foodCat": { const c = el.dataset.c; foodCat = c === "All" || foodCat === c ? "" : c; foodShow = 40; filterFoods(($("#foodSearch") || {}).value); break; }
+    case "foodMore": foodShow += 40; filterFoods(($("#foodSearch") || {}).value); break;
+    case "pickFood": portionSheet(el.dataset.ref); break;
+    case "portion": portion.s = +el.dataset.s; portion.g = null; { const g = $("#pGrams"); if(g) g.value = ""; } $$('[data-action="portion"]').forEach(b => b.setAttribute("aria-pressed", b === el)); updPortion(); break;
+    case "logPortion": logPortion(); break;
+    case "offSearch": offSearch((($("#foodSearch") || {}).value || "").trim()); break;
+    case "recipeNew": recipeSheet(); break;
+    case "recipeEdit": recipeSheet(+el.dataset.i); break;
+    case "recipeDel": { const i = +el.dataset.i, gone = (S.recipes || [])[i]; if(!gone) break; withUndo(() => { S.recipes.splice(i, 1); save(); }); closeSheet(); renderFood(); toast(`Deleted ${gone.name}`, {undo:true}); break; }
+    case "rAdd": { const ing = INGREDIENTS[+el.dataset.i], u = Object.keys(ing.units)[0] || "g"; rcp.items.push({ing:ing.i, amt: u === "kg" ? 0.5 : u === "g" ? 100 : 1, unit:u}); $("#rFind").value = ""; recipeSuggest(""); renderRecipe(); break; }
+    case "rDel": rcp.items.splice(+el.dataset.j, 1); renderRecipe(); break;
+    case "recipeSave": recipeSave(false); break;
+    case "recipeSaveLog": recipeSave(true); break;
     case "moreFoods": foodsOpen = !foodsOpen; el.textContent = foodsOpen ? "Show fewer" : `Show all ${FOODS.length} foods`; filterFoods(($("#foodSearch")||{}).value); break;
     case "addUnknown": customFoodSheet(cap(el.dataset.v || "")); break;
     case "editProfile": profileSheet(); break;
@@ -4026,7 +4734,16 @@ document.addEventListener("change", e => {
   if(T) renderTimer();
 });
 document.addEventListener("input", e => {
-  if(e.target.id === "foodSearch") filterFoods(e.target.value);
+  if(e.target.id === "foodSearch"){ foodShow = 40; filterFoods(e.target.value); }
+  if(e.target.id === "pGrams" && portion){ const g = +e.target.value; portion.g = g > 0 ? g : null; if(portion.g) $$('[data-action="portion"]').forEach(b => b.setAttribute("aria-pressed", false)); updPortion(); }
+  if(rcp && sheetKind === "recipe"){
+    const t = e.target;
+    if(t.id === "rFind") recipeSuggest(t.value);
+    else if(t.id === "rName") rcp.name = t.value;
+    else if(t.id === "rServ"){ rcp.servings = +t.value || 1; updRecipeTotal(); }
+    else if(t.classList.contains("ri-amt")){ rcp.items[+t.dataset.rj].amt = Math.max(0, +t.value || 0); updRecipeTotal(); }
+    else if(t.classList.contains("ri-unit")){ rcp.items[+t.dataset.rj].unit = t.value; updRecipeTotal(); }
+  }
   if(e.target.id === "exSearch"){ exQuery = e.target.value; filterExercises(); }
 });
 $("#overlay").addEventListener("click", e => { if(e.target.id === "overlay") closeSheet(); });
@@ -4138,6 +4855,7 @@ window.addEventListener("online", () => checkForUpdate());
 window.addEventListener("pageshow", e => { if(e.persisted) checkForUpdate(true); });
 
 load(); applyTheme(); shownDay = todayKey(); renderAll(); route(); loadPro().finally(handleLaunch);
+setTimeout(loadProducts, 1500);
 syncWakeLock();
 // Some browsers only grant the screen lock after a tap.
 document.addEventListener("pointerdown", () => { if(wantAwake() && !wakeLock) syncWakeLock(); }, {passive:true});
