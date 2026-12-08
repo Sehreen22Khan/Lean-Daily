@@ -40,17 +40,17 @@ If a browser can't do speech, the mic sheet has a text box. The phone keyboard's
 The **Add food** card on the Food tab searches everything at once:
 
 - **356 dishes and everyday foods** with calories for a typical serving: breakfasts (halwa puri, parathas, nihari), breads, rice (biryanis, pulaos, mandi), curries (karahis, kormas, haleem, paya), daal and sabzi, BBQ and kebabs, street food (chaat, gol gappay, shawarma, rolls), fast food, Chinese and international, sweets (gulab jamun, kheer, jalebi), drinks, fruits and nuts, dairy, and sides. Pro shows protein, carbs and fat for each. Pick a group (Curries, Sweets…) to browse.
-- **About 610 packaged products sold in Pakistan**, such as Peek Freans, Bisconni, Walls, Dawn, Sabirs, Shangrila, Nestlé and Coca-Cola, with calories from the label.
+- **Packaged products from Pakistan, Canada, the USA and India**, with calories from the label: about 590 sold in Pakistan (Peek Freans, Bisconni, Walls, Dawn, Shan, Shangrila, Nestlé…), plus up to 5,000 of the most-scanned products in each of Canada, the USA and India. You get Pakistan plus the country your phone is in (its time zone, else its language region); pick any mix in **Settings › Packaged products**. With more than one country picked, each product shows where it's from. Only the picked countries are downloaded, once, then they work offline.
 - **Online search** for anything else. Tap **Search online** to look it up on [Open Food Facts](https://openfoodfacts.org), the free product database most calorie apps use. You can also type the number under a barcode. Products you log from there are saved under Your foods.
 - **Your own recipes:** tap **+ Recipe**, add the ingredients with amounts (about 80 to choose from: chicken, mutton, oil, ghee, atta, rice, daal, vegetables…), and say how many servings it makes. It works out the calories per serving and saves it under Your recipes, and voice knows it by name.
 
 Tap a dish or product to choose how much (½ to 3 servings, or grams for products), then **Log it**. Spellings don't matter for voice: kebab or kabab, qorma or korma, karhai or karahi, dal or daal.
 
-Alcohol, pork and baby formula are left out of the product list and the online results.
+Alcohol, pork and baby formula are left out of the product lists and the online results: by category and ingredient where Open Food Facts has them, and by name (so root beer, ginger ale, baby spinach and chicken salami stay).
 
-**New products:** online search is always current. When a product launches, it shows up as soon as anyone adds it to Open Food Facts (their free app scans the barcode and label in a minute, so you can add missing ones yourself). The built-in list of Pakistani products is `products.json`. To refresh it with everything added since, run `python3 tools/build_products.py` and commit the new file. The app picks it up automatically, with no app update needed.
+**New products:** online search is always current. When a product launches, it shows up as soon as anyone adds it to Open Food Facts (their free app scans the barcode and label in a minute, so you can add missing ones yourself). The built-in lists are `products.json` (Pakistan), `products-ca.json`, `products-us.json` and `products-in.json`. To refresh them with everything added since, run `python3 tools/build_products.py` (or name countries: `python3 tools/build_products.py ca us`) and commit the new files. The app picks them up automatically, with no app update needed.
 
-Product data © Open Food Facts contributors, under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). `products.json` is a derived database under the same licence.
+Product data © Open Food Facts contributors, under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). The `products*.json` files are derived databases under the same licence.
 
 ## Workouts and exercises
 

@@ -358,6 +358,7 @@ textarea{min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:12p
 .sheet-body{display:flex;flex-direction:column;gap:14px}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sheet-head h2{font-family:var(--font-display);font-size:28px;font-weight:700;line-height:1.05}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--brand);text-decoration:underline;cursor:pointer}
 .setgroup{display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
 .callout{border-radius:14px;padding:12px 14px;font-size:13.5px;background:var(--amber-soft);color:var(--ink)}
 .steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:14.5px}
@@ -771,6 +772,7 @@ function load(){
       if(!Array.isArray(S.myFoods)) S.myFoods = [];
       if(!Array.isArray(S.custom)) S.custom = [];
       if(!Array.isArray(S.settings.kit)) S.settings.kit = [];
+      if(S.settings.markets != null && !Array.isArray(S.settings.markets)) delete S.settings.markets;
     } else S = d;
   }catch(e){ S = d; }
   const k = todayKey();
@@ -785,6 +787,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const fmt = n => Math.round(n).toLocaleString();
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+const andList = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
 function keyOf(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
 function todayKey(){ return keyOf(new Date()); }
 function day(k = todayKey()){
@@ -1257,8 +1260,10 @@ Fresh cream|cream;malai|1 tbsp|50|0.3|0.5|5.3
 Garlic sauce|garlic mayo|1 tbsp|80|0|1|8.5
 Chilli sauce|hot sauce;chili sauce|1 tbsp|20|0|4|0
 Papad|papadum;papar|1 papad|40|2|6|1`;
-const simpleKey = k => k.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-let PRODUCTS = [];   // packaged foods sold in Pakistan, loaded from products.json
+// Lowercase without accents, so "Goût" matches "gout" and "crème" matches "creme"
+function fold(s){ return String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/ß/g, "ss"); }
+const simpleKey = k => fold(k).replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+let PRODUCTS = [];   // packaged foods from the countries picked in Settings, loaded from products*.json
 const DISH_CATS = [];
 const DISHES = (() => {
   const out = []; let cat = "";
@@ -2637,7 +2642,7 @@ function renderFood(){
         <button class="btn ghost sm" id="moreFoods" data-action="moreFoods">${foodsOpen ? "Show fewer" : `Show all ${FOODS.length} foods`}</button>
       </div>
       <div id="foodResults" hidden></div>
-      <p class="small muted" id="foodNote">${fmt(FOODS.length + DISHES.length)} dishes and foods, plus ${PRODUCTS.length ? fmt(PRODUCTS.length) : "hundreds of"} packaged products sold in Pakistan. Dish calories are typical home portions. Product calories are from the label, via <a href="https://openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ODbL).</p>
+      <p class="small muted" id="foodNote">${foodNoteHTML()}</p>
     </div>
 
     ${isPro() ? "" : `<div class="card">
@@ -2663,14 +2668,15 @@ let foodsOpen = false, foodCat = "", foodShow = 40, offItems = [], offFor = "";
 /* ---------- finding food: your foods, dishes, products, and Open Food Facts online ---------- */
 let foodPoolCache = null, foodPoolKey = "";
 function foodPool(){
-  const key = S.myFoods.length + ":" + (S.recipes || []).length + ":" + PRODUCTS.length + ":" + S.myFoods.map(f => f.name).join("|");
+  const key = S.myFoods.length + ":" + (S.recipes || []).length + ":" + productsVer + ":" + S.myFoods.map(f => f.name).join("|");
   if(foodPoolCache && foodPoolKey === key) return foodPoolCache;
-  const pool = [], add = (ref, f, cat, words) => pool.push({ref, name:f.name, unit:f.unit || "1 serving", kcal:f.kcal, cat, nm:canonText(simpleKey(f.name)), hay:" " + canonText(simpleKey(words)) + " "});
+  const pool = [], add = (ref, f, cat, words) => { const x = {ref, name:f.name, unit:f.unit || "1 serving", kcal:f.kcal, cat, nm:canonText(simpleKey(f.name)), hay:" " + canonText(simpleKey(words)) + " "}; pool.push(x); return x; };
   (S.recipes || []).forEach((r, i) => add("r:" + i, r, "Your recipes", r.name));
   S.myFoods.forEach((f, i) => add("m:" + i, f, "Your foods", f.name));
   FOODS.forEach((f, i) => add("f:" + i, f, "Everyday", f.name + " " + f.keys.join(" ")));
   DISHES.forEach((f, i) => add("d:" + i, f, f.cat, f.name + " " + f.keys.join(" ")));
-  PRODUCTS.forEach((f, i) => add("p:" + i, f, "Products", f.name));
+  const many = markets().length > 1;
+  PRODUCTS.forEach((f, i) => { const x = add("p:" + i, f, "Products", f.name); if(many && MARKET[f.cc]) x.where = MARKET[f.cc].name; });
   foodPoolCache = pool; foodPoolKey = key;
   return pool;
 }
@@ -2689,7 +2695,7 @@ function searchFoods(q, cat){
   }
   return out.sort((a, b) => b[0] - a[0]).map(o => o[1]);
 }
-const foodRow = x => `<button type="button" class="fitem" data-action="pickFood" data-ref="${x.ref}"><span class="fi-main"><b>${esc(x.name)}</b><span>${esc(x.unit)}${x.cat && !foodCat ? ` · ${esc(x.cat)}` : ""}</span></span><span class="fi-k num">${fmt(x.kcal)}<small>kcal</small></span></button>`;
+const foodRow = x => `<button type="button" class="fitem" data-action="pickFood" data-ref="${x.ref}"><span class="fi-main"><b>${esc(x.name)}</b><span>${esc(x.unit)}${x.where ? ` · ${esc(x.where)}` : x.cat && !foodCat ? ` · ${esc(x.cat)}` : ""}</span></span><span class="fi-k num">${fmt(x.kcal)}<small>kcal</small></span></button>`;
 function filterFoods(q){
   q = (q || "").trim();
   const home = $("#foodHome"), res = $("#foodResults"); if(!home || !res) return;
@@ -2698,7 +2704,7 @@ function filterFoods(q){
   home.hidden = active; res.hidden = !active;
   $$('[data-action="foodCat"]').forEach(b => b.setAttribute("aria-pressed", (foodCat || "All") === b.dataset.c));
   if(!active) return;
-  if(!PRODUCTS.length) loadProducts();
+  loadProducts();
   const list = searchFoods(q, foodCat), shown = list.slice(0, foodShow);
   const code = q.replace(/\s/g, ""), online = q.length >= 2 ? (/^\d{8,14}$/.test(code) ? `Look up barcode ${code}` : `Search online for “${q}”`) : "";
   res.innerHTML = `
@@ -2713,7 +2719,7 @@ function foodByRef(ref){
   const pick = (x, extra) => x ? {...x, ...extra} : null;
   if(t === "f") return pick(FOODS[n], {src:"Everyday food"});
   if(t === "d") return pick(DISHES[n], {src:(DISHES[n] || {}).cat});
-  if(t === "p") return pick(PRODUCTS[n], {src:"Product", remember:true});
+  if(t === "p") return pick(PRODUCTS[n], {src:MARKET[(PRODUCTS[n] || {}).cc] ? MARKET[PRODUCTS[n].cc].adj + " product" : "Product", remember:true});
   if(t === "m") return pick(S.myFoods[n], {unit:"1 serving", src:"Your food"});
   if(t === "r") return pick((S.recipes || [])[n], {unit:"1 serving", src:"Your recipe", recipe:true, ri:n});
   if(t === "o") return pick(offItems[n], {src:"Open Food Facts", remember:true});
@@ -2752,29 +2758,94 @@ function logPortion(){
   closeSheet(); renderFood(); renderToday(); renderHeader();
   toast(`Added ${name} · ${leftLine()}`, {undo:true});
 }
-// Packaged foods sold in Pakistan, from Open Food Facts (products.json, refreshed with tools/build_products.py)
-let productsLoading = null, productsUpdated = "";
+// Packaged foods from Open Food Facts, one list per country (refreshed with tools/build_products.py).
+// You get Pakistan plus the country your phone is set to; pick others in Settings › Packaged products.
+const MARKETS = [["pk", "Pakistan", "Pakistani", "products.json"], ["ca", "Canada", "Canadian", "products-ca.json"], ["us", "USA", "US", "products-us.json"], ["in", "India", "Indian", "products-in.json"]];
+const MARKET = Object.fromEntries(MARKETS.map(([cc, name, adj, file]) => [cc, {cc, name, adj, file}]));
+// Where the phone is: its time zone first (a phone in Karachi set to US English is still in Pakistan), else its language region
+const TZ_MARKET = {pk:/^Asia\/Karachi$/, in:/^Asia\/(Kolkata|Calcutta)$/,
+  ca:/^(Canada\/|America\/(Toronto|Montreal|Vancouver|Edmonton|Calgary|Winnipeg|Regina|Swift_Current|Halifax|Glace_Bay|Moncton|Goose_Bay|St_Johns|Whitehorse|Dawson|Dawson_Creek|Fort_Nelson|Creston|Yellowknife|Inuvik|Iqaluit|Pangnirtung|Rankin_Inlet|Resolute|Cambridge_Bay|Atikokan|Thunder_Bay|Nipigon|Rainy_River)$)/,
+  us:/^(US\/|Pacific\/Honolulu$|America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Juneau|Sitka|Nome|Adak|Yakutat|Metlakatla|Menominee|Indiana\/|Kentucky\/|North_Dakota\/))/};
+function defaultMarkets(){
+  let here = "";
+  try{
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    if(tz && !/^(UTC|GMT|Etc\/)/.test(tz)) here = Object.keys(TZ_MARKET).find(cc => TZ_MARKET[cc].test(tz)) || "elsewhere";
+  }catch(e){}
+  if(!here) here = ([...(navigator.languages || []), navigator.language || ""].map(l => ((String(l).match(/-([a-z]{2})\b/i) || [])[1] || "").toLowerCase()).find(r => MARKET[r])) || "";
+  return MARKET[here] && here !== "pk" ? ["pk", here] : ["pk"];
+}
+function markets(){
+  const m = S.settings.markets, ok = Array.isArray(m) ? MARKETS.map(x => x[0]).filter(cc => m.includes(cc)) : [];
+  return ok.length ? ok : defaultMarkets();
+}
+const marketNames = () => andList(markets().map(cc => cc === "us" ? "the USA" : MARKET[cc].name));
+const productOf = (cc, [name, kcal, unit, pr, cb, ft, code, k100, g]) => ({name, kcal, unit, p:pr, c:cb, f:ft, code, k100, g, grams:g, cc, product:true, cat:"Products"});
+const productLists = {};   // country -> its list, once downloaded
+let productsLoading = null, productsFor = "", productsMiss = {sig:"", at:0}, productsVer = 0;
+function fetchProducts(cc){
+  if(productLists[cc]) return Promise.resolve(productLists[cc]);
+  return fetch(MARKET[cc].file).then(r => r.ok ? r.json() : null).then(d => {
+    if(!d || !Array.isArray(d.items)) return null;
+    return productLists[cc] = {updated:d.updated || "", items:d.items.map(row => productOf(cc, row))};
+  }).catch(() => null);
+}
 function loadProducts(){
-  if(PRODUCTS.length || productsLoading) return productsLoading;
-  productsLoading = fetch("products.json").then(r => r.ok ? r.json() : null).then(d => {
-    if(!d || !Array.isArray(d.items)) return;
-    PRODUCTS = d.items.map(([name, kcal, unit, pr, cb, ft, code, k100, g]) => ({name, kcal, unit, p:pr, c:cb, f:ft, code, k100, g, grams:g, product:true, cat:"Products", key:canonText(normalize(name))}));
-    productsUpdated = d.updated || "";
-    const note = $("#foodNote"); if(note) note.innerHTML = note.innerHTML.replace(/plus [\d,]+|plus hundreds of/, `plus ${fmt(PRODUCTS.length)}`);
+  const sig = markets().join(" ");
+  if(productsLoading) return productsLoading.sig === sig ? productsLoading : productsLoading.then(loadProducts);
+  if(productsFor === sig || (productsMiss.sig === sig && Date.now() - productsMiss.at < 30000)) return Promise.resolve();
+  const p = Promise.all(sig.split(" ").map(fetchProducts)).then(lists => {
+    if(markets().join(" ") !== sig) return;   // the choice changed while loading; the next call loads the new one
+    const seen = new Set(), out = [];
+    lists.forEach(l => l && l.items.forEach(f => {   // the same product sold in two countries is listed once
+      const byCode = f.code ? "#" + f.code : "", byName = simpleKey(f.name) + "|" + f.unit;
+      if((byCode && seen.has(byCode)) || seen.has(byName)) return;
+      if(byCode) seen.add(byCode);
+      seen.add(byName); out.push(f);
+    }));
+    PRODUCTS = out; productsVer++;
+    if(lists.every(Boolean)) productsFor = sig; else productsMiss = {sig, at:Date.now()};
+    const note = $("#foodNote"); if(note) note.innerHTML = foodNoteHTML();
     const box = $("#foodSearch"); if(box && (box.value.trim() || foodCat)) filterFoods(box.value);
-  }).catch(() => {}).finally(() => { productsLoading = null; });
-  return productsLoading;
+    // learn the product names for voice while nothing else is happening, so the first voice command is quick
+    if(window.requestIdleCallback) requestIdleCallback(() => foodIndex(), {timeout:5000}); else setTimeout(foodIndex, 2000);
+  }).finally(() => { productsLoading = null; });
+  p.sig = sig; productsLoading = p;
+  return p;
+}
+function foodNoteHTML(){
+  return `${fmt(FOODS.length + DISHES.length)} dishes and foods, plus ${PRODUCTS.length ? fmt(PRODUCTS.length) + " " : ""}packaged products sold in ${esc(marketNames())} (<button type="button" class="linkbtn" data-action="settings">change</button>). Dish calories are typical home portions. Product calories are from the label, via <a href="https://openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ODbL).`;
+}
+function toggleMarket(cc){
+  if(!MARKET[cc]) return;
+  const sel = new Set(markets());
+  if(sel.has(cc)){
+    if(sel.size === 1){ toast("Keep at least one country."); return; }
+    sel.delete(cc);
+  } else sel.add(cc);
+  S.settings.markets = MARKETS.map(x => x[0]).filter(x => sel.has(x)); save();
+  $$('[data-action="market"]').forEach(b => b.setAttribute("aria-pressed", sel.has(b.dataset.v)));
+  loadProducts().then(() => {
+    const missing = markets().filter(c => !productLists[c]).map(c => MARKET[c].name);
+    toast(missing.length ? `Couldn't download the ${andList(missing)} list. It loads next time you're online.` : `${fmt(PRODUCTS.length)} products from ${marketNames()}.`);
+  });
 }
 // Any other product, live from Open Food Facts: new launches show up as soon as someone adds them there
 const OFF_FIELDS = "code,product_name,product_name_en,brands,nutriments,serving_size,serving_quantity";
-const NOT_FOR_US = /\b(beer|lager|ale|stout|whisk(?:e)?y|vodka|rum|gin|wine|brandy|liquor|brewer(?:y|ys|ies)|alcohol(?:ic)?|pork|bacon|ham|lard|infant|formula|baby)\b/i;
+// Not for this app: alcohol, pork and baby foods (the same rules as tools/build_products.py). Root beer, ginger ale,
+// baby spinach, chicken salami and beef pepperoni are fine.
+const SOFT_DRINK = /\b(root|ginger|birch) (beer|ale)s?\b/gi;
+const NOT_FOR_US = /\b(beers?|lager|ales?|stout|ipa|whiske?y|vodka|rum|gin|wines?|vin|bi[eè]re|brandy|cognac|tequila|liqueur|liquor|soju|brewer(?:y|ys|ies)|brewing|alcohol(?:ic)?|hennes+y|jameson|smirnoff|bacardi|absolut|budweiser|bud light|heineken|carlsberg|tuborg|kingfisher|guinness|coors|molson|labatt|stella artois|corona extra|white claw|johnnie walker|jack daniel'?s|jim beam|captain morgan|old monk|royal stag|blenders pride|imperial blue|mcdowell'?s|magic moments|officer'?s choice|infants?|baby (?:food|cereal|formula|milk|snacks?|puffs)|toddler|(?:infant|baby|follow[- ]on|growing[- ]up) (?:formula|milk)|bf ?[1-3]|chilmil|lactogen|similac|enfamil|cerelac|gerber|aptamil|nestogen|isomil|farex|pork|porc|bacon|hams?|jambon|jam[oó]n|lard|lardons|prosciutto|pancetta|spam|gammon|chicharr[oó]n(?:es)?|carnitas)\b/i;
+const PORKISH = /\b(pepperoni|salami|chorizo|bratwurst|kielbasa|saucisson)\b/i, NOT_PORK = /\b(chicken|beef|turkey|halal|mutton|lamb|vegan|vegetarian|veggie|plant[- ]based|meatless|meat[- ]free)\b/i;
+const notForUs = x => { x = String(x || "").replace(SOFT_DRINK, "$1 soda"); return NOT_FOR_US.test(x) || (PORKISH.test(x) && !NOT_PORK.test(x)); };
 function offItem(p){
   const tidy = x => String(x || "").replace(/_/g, " ").replace(/\s+/g, " ").trim();
-  let name = tidy(p.product_name_en || p.product_name);
+  let name = tidy(String(p.product_name_en || p.product_name || "").replace(/[®™©]/g, ""));
   if(!name || /^[\d\W]+$/.test(name)) return null;
   const b0 = Array.isArray(p.brands) ? (p.brands[0] || "") : String(p.brands || "").split(",")[0];
-  const brand = tidy(b0.replace(/^[a-z]{2}:/, ""));
-  if(NOT_FOR_US.test(name) || NOT_FOR_US.test(brand)) return null;
+  let brand = tidy(b0.replace(/^[a-z]{2}:/, "").replace(/[®™©]/g, ""));
+  for(let k = 0; k < 2; k++) brand = brand.replace(/[\s,]+\(?(?:pvt|ltd|limited|inc|llc|corp|corporation|co|plc|gmbh)\.?\)?$/i, "");   // "Millac Foods (Pvt.) Ltd"
+  if(notForUs(brand + " " + name)) return null;   // together, so "Halal Choice" + "Pepperoni" is fine
   const n = p.nutriments || {}, num = v => { const x = parseFloat(v); return isFinite(x) ? x : null; };
   let k100 = num(n["energy-kcal_100g"]);
   if(k100 == null && num(n.energy_100g) != null) k100 = num(n.energy_100g) / 4.184;
@@ -3661,6 +3732,10 @@ function settingsSheet(){
       <div class="toggle"><label for="optVibrate2">Vibrate on each tap</label><input type="checkbox" class="switch" id="optVibrate2" data-setting="vibrate" ${st.vibrate?"checked":""}></div>
       <div class="toggle"><label for="optSound2">Sounds</label><input type="checkbox" class="switch" id="optSound2" data-setting="sound" ${st.sound?"checked":""}></div>
     </div>
+    <div class="setgroup"><span class="eyebrow">Packaged products</span>
+      <p class="small muted">Shop products from these countries are kept on this phone for search and voice. Pick as many as you like. Searching online finds products from every country.</p>
+      <div class="chips wrap" style="justify-content:flex-start" role="group" aria-label="Countries">${MARKETS.map(([cc, name]) => `<button type="button" class="chip" data-action="market" data-v="${cc}" aria-pressed="${markets().includes(cc)}">${name}</button>`).join("")}</div>
+    </div>
     <div class="setgroup"><span class="eyebrow">You</span>
       <button type="button" class="btn block" data-action="editProfile">Your details and calorie target</button>
     </div>
@@ -4056,7 +4131,7 @@ function wordsToNumbers(s){
   return out.join(" ");
 }
 function normalize(raw){
-  let t = String(raw || "").toLowerCase()
+  let t = fold(raw || "")
     .replace(/[’‘`´]/g, "'")
     .replace(/(\d),(?=\d{3}\b)/g, "$1")
     .replace(/(\d)\.(?=\d)/g, "$1\u0001")
@@ -4422,7 +4497,7 @@ const CANON = dict({kebab:"kabab", kebabs:"kababs", kabob:"kabab", kebob:"kabab"
 const canonText = t => t.split(" ").map(w => CANON[w] || w).join(" ");
 let foodIdx = null, foodIdxKey = null;
 function foodIndex(){
-  const key = S.myFoods.map(f => f.name + ":" + f.kcal + ":" + f.p).join("|") + "#" + (S.recipes || []).map(r => r.id + r.kcal).join("|") + "#" + PRODUCTS.length;
+  const key = S.myFoods.map(f => f.name + ":" + f.kcal + ":" + f.p).join("|") + "#" + (S.recipes || []).map(r => r.id + r.kcal).join("|") + "#" + productsVer;
   if(foodIdx && foodIdxKey === key) return foodIdx;
   const arr = [], seen = new Set();
   const add = (k, food) => { k = canonText(k); if(!k || seen.has(k)) return; seen.add(k); arr.push({k, food}); };
@@ -4432,7 +4507,7 @@ function foodIndex(){
   FOODS.forEach(f => f.keys.forEach(k => add(k, f)));
   DISHES.forEach(f => f.keys.forEach(k => plural(k, f)));
   // a product counts when you say its brand and name ("lays masala"), never a single word that is also a dish
-  PRODUCTS.forEach(f => { const k = f.key; if(k && k.includes(" ")) add(k, f); });
+  PRODUCTS.forEach(f => { const k = f.key || (f.key = canonText(normalize(f.name))); if(k.includes(" ")) add(k, f); });
   arr.sort((a, b) => b.k.length - a.k.length);
   foodIdx = arr.map(x => ({...x, parts:x.k.split(" ")})); foodIdxKey = key;
   return foodIdx;
@@ -4474,8 +4549,9 @@ function unknownFoods(tk, used){
   return out;
 }
 function findFoods(t){
-  const tk = canonText(t).split(" "), used = new Array(tk.length).fill(false), hits = [];
+  const tk = canonText(t).split(" "), used = new Array(tk.length).fill(false), hits = [], said = new Set(tk);
   for(const {parts, food} of foodIndex()){
+    if(!said.has(parts[0])) continue;
     for(let i = 0; i + parts.length <= tk.length; i++){
       let ok = true;
       for(let j = 0; j < parts.length; j++) if(tk[i+j] !== parts[j] || used[i+j]){ ok = false; break; }
@@ -4664,6 +4740,7 @@ document.addEventListener("click", e => {
     case "pickSex": $("#pSex").value = el.dataset.v; el.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", b===el)); break;
     case "theme": S.settings.theme = el.dataset.v; applyTheme(); save(); el.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", b===el)); break;
     case "settings": settingsSheet(); break;
+    case "market": toggleMarket(el.dataset.v); break;
     case "siriGuide": siriSheet(); break;
     case "help": helpSheet(); break;
     case "hideHint": S.settings.hintDismissed = true; save(); renderToday(); break;
